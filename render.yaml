@@ -1,0 +1,16 @@
+# Render-Blueprint: https://render.com/docs/blueprint-spec
+# Kostenlos hosten: Repo zu GitHub, dann in Render "New > Blueprint" wählen.
+services:
+  - type: web
+    name: plot-armor-gp
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MAX_ROOMS
+        value: "6"

@@ -22,6 +22,14 @@ Handy im selben WLAN: `http://<IP deines Rechners>:8787` öffnen. Damit klappt a
 | `npm test` | zwölf komplette Rennen ohne Grafik als Regressionstest |
 | `docker compose up -d --build` | Server im Container; NGINX-Beispiel in `docs/nginx.conf` |
 
+## Öffentlich ins Netz stellen (kostenlos)
+
+1. Dieses Repo zu GitHub hochladen.
+2. Bei [Render](https://render.com) **New > Blueprint** wählen und das Repo verbinden. `render.yaml` enthält alle Einstellungen.
+3. Nach dem Bauen gibt es eine öffentliche Adresse `https://….onrender.com`. Privaten Raum erstellen, **Einladungslink teilen**, fertig.
+
+Im kostenlosen Tarif schläft der Server nach 15 Minuten ohne Besucher ein und braucht dann rund eine Minute zum Aufwachen. Jeder andere Host mit Node oder Docker geht genauso.
+
 ## Steuerung
 
 | | Touch | Tastatur | Gamepad |

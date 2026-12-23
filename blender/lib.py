@@ -1,6 +1,6 @@
 """Modellier-Helfer fuer Blender (bpy). Alle Koordinaten in Spiel-Achsen: x, y=oben, z=vorne.
 Material steckt in den Vertices: Farbe = COLOR_0 (inkl. gebackener Umgebungsverdeckung), UV = (Rauheit, Metall bzw. 1+Leuchten)."""
-import bpy, bmesh, math, random
+import bpy, bmesh, math, random, os
 from mathutils import Vector as V, Matrix, Quaternion, noise
 from mathutils.bvhtree import BVHTree
 
@@ -154,6 +154,17 @@ def plate(pts, th, mat, c=(0,0,0), rot=(0,0,0), bev=.015, plane='xy', smooth=35,
     f = bm.faces.new(vs); r = bmesh.ops.extrude_face_region(bm, geom=[f]); d = B((0,0,th) if plane == 'xy' else (0,th,0) if plane == 'xz' else (th,0,0))
     bmesh.ops.translate(bm, vec=d, verts=[v for v in r['geom'] if isinstance(v, bmesh.types.BMVert)])
     return xf(finish_mesh(bm, mat, smooth=smooth, mods=[('BEVEL', dict(width=bev, segments=2, limit_method='ANGLE', angle_limit=math.radians(60)))] if bev else None), c, rot)
+_font = None
+def txt(t, size, mat, c, rot=(0,0,0), th=.02, maxw=None, ink=False):
+    """dreidimensionaler Schriftzug, zentriert, lesbar von +z"""
+    global _font
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'DelaLatin.ttf'); cu = bpy.data.curves.new('t', 'FONT'); cu.body = t; cu.font = bpy.data.fonts.load(f, check_existing=True); cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = th/2; cu.resolution_u = 2
+    o = bpy.data.objects.new('t', cu); bpy.context.scene.collection.objects.link(o); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.triangulate(bm, faces=bm.faces)
+    xs = [v.co.x for v in bm.verts]; w = max(xs)-min(xs); k = min(1, maxw/w) if maxw else 1
+    for v in bm.verts: v.co = B((v.co.x*k, v.co.y*k, v.co.z))
+    ob = finish_mesh(bm, mat, smooth=20, keep=True); mk = 1.0 if ink else 1.3 if size >= .15 else 1.2   # Kennung: keine Tuschekontur; kleine Schrift entfaellt in der Fernfassung
+    for d in ob.data.uv_layers[0].data: d.uv = (mk, d.uv[1])
+    return xf(ob, c, rot)
 def star(r, k=.5, n=5, a0=90): return [(math.cos(math.radians(a0+i*180/n))*(r if i%2 == 0 else r*k), math.sin(math.radians(a0+i*180/n))*(r if i%2 == 0 else r*k)) for i in range(2*n)]
 def heart(r, n=26):
     o = []

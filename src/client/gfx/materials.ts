@@ -46,14 +46,14 @@ export function propMat(o: Partial<PatchOpts> = {}) { return patch(new THREE.Mes
 export function outlineMat(color = '#1c1030', width = 0.012) {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide, uniforms: { c: { value: new THREE.Color(color) }, w: { value: width }, uFade: { value: 1 } },
-    vertexShader: `attribute vec3 aSm; uniform float w; void main(){ vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vec3 n = normalize( normalMatrix * aSm ); float d = clamp( -mv.z, 1.5, 22.0 ); mv.xyz += n * w * ( 0.35 + d * 0.13 ); gl_Position = projectionMatrix * mv; }`,
+    vertexShader: `attribute vec3 aSm; uniform float w; void main(){ vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vec3 n = normalMatrix * aSm; float nl = length( n ); n = nl > 0.01 ? n / nl : vec3( 0.0 ); float d = clamp( -mv.z, 1.5, 22.0 ); mv.xyz += n * w * ( 0.35 + d * 0.13 ); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform vec3 c; uniform float uFade; void main(){ if ( uFade < 0.9 ) discard; gl_FragColor = vec4( c, 1.0 ); #include <colorspace_fragment>\n }`.replace(' #include', '\n#include'),
   });
 }
 /** geglättete Normalen für lückenlose Konturen */
 export function smoothNormals(g: THREE.BufferGeometry) {
-  const p = g.attributes.position, n = g.attributes.normal, map = new Map<string, number[]>(), o = new Float32Array(p.count * 3), keys: string[] = [];
+  const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, map = new Map<string, number[]>(), o = new Float32Array(p.count * 3), keys: string[] = [];
   for (let i = 0; i < p.count; i++) { const k = `${Math.round(p.getX(i) * 2000)},${Math.round(p.getY(i) * 2000)},${Math.round(p.getZ(i) * 2000)}`; keys.push(k); const a = map.get(k); if (a) { a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i); } else map.set(k, [n.getX(i), n.getY(i), n.getZ(i)]); }
-  for (let i = 0; i < p.count; i++) { const a = map.get(keys[i])!, l = Math.hypot(a[0], a[1], a[2]) || 1; o[i * 3] = a[0] / l; o[i * 3 + 1] = a[1] / l; o[i * 3 + 2] = a[2] / l; }
+  for (let i = 0; i < p.count; i++) { const a = map.get(keys[i])!, l = u.getX(i) > 1.1 ? 1e9 : Math.hypot(a[0], a[1], a[2]) || 1; o[i * 3] = a[0] / l; o[i * 3 + 1] = a[1] / l; o[i * 3 + 2] = a[2] / l; }
   g.setAttribute('aSm', new THREE.BufferAttribute(o, 3)); return g;
 }

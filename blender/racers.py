@@ -86,13 +86,21 @@ def kenta():
     loft([(-.17,.64,-.022,.022),(0,.66,-.03,.035),(.15,.64,-.012,.018)], red, sub=1, seg=14, ex=4); xf(lib.parts[-1],(0,1.02,-.98),rot=(-12,0,0))
     plate(star(.15),.05,yel,(0,.47,1.17),rot=(-24,0,0))
     plate([(-.62,-.02),(.62,-.02),(.62,.02),(-.62,.02)],.2,wht,(0,1.03,-1.0),rot=(-12,0,0),bev=.006)
+    # Drehbuch als Heckfluegel-Aufsatz: er KANN nicht verlieren
+    rbox((0,1.27,-1.03),(.7,.44,.14),M('#ffffff',.7),.02,rot=(-8,0,0)); rbox((0,1.27,-1.1),(.76,.5,.03),M('#d8231a',.45),.012,rot=(-8,0,0)); rbox((0,1.27,-.955),(.76,.5,.03),M('#d8231a',.45),.012,rot=(-8,0,0))
+    txt('DREHBUCH',.16,M('#ffe9a0',.4,0,.5),(0,1.36,-1.125),(8,180,0),maxw=.66); txt('Kenta gewinnt',.11,M('#ffffff',.4,0,.5),(0,1.2,-1.105),(8,180,0),maxw=.62)
+    for i in range(5): rbox((-.24+i*.12,1.53,-1.0),(.05,.09,.012),M(['#ffd23e','#5fd8ff','#8dff9a','#ff8fc8','#ffd23e'][i],.6),.003,seg=1)
+    cyl((-.6,.45,-.7),(-.66,2.25,-.86),.02,.014,CHROME,seg=8); plate([(0,0),(.62,-.04),(.56,-.17),(.62,-.32),(0,-.36)],.018,M('#ffc629',.6),(-.66,2.24,-.87),rot=(0,180,0),bev=.004); txt('HELD',.17,M('#d8231a',.5),(-.95,2.05,-.885),(0,180,0),maxw=.46); txt('HELD',.17,M('#d8231a',.5),(-.95,2.05,-.855),(0,0,0),maxw=.46)
     body = join('body')
     bodybase(M('#fff3e4',.7), M('#f03a24',.65), M('#30303c',.6), M('#30406e',.7), M('#f03a24',.5))
     rbox((0,.66,-.13),(.09,.36,.05),M('#ffc629',.5),.015,rot=(4,0,0)); torus((0,.45,-.25),.21,.035,M('#7a4a2a',.6),axis='y',seg=20,rseg=8); plate(star(.06),.03,yel,(0,.46,-.04))
+    for sx in (-1,1):
+        for i in range(4): torus((sx*(.35-.035*i),.685+.008*i,-.03+.06*i),.068,.017,M('#fff7ea',.9),rot=(0,sx*-24,0),axis='z',seg=12,rseg=5)
+
     sc = M('#ffb51f',.75,col2='#ffcf4a'); torus((0,.92,-.27),.14,.07,sc,axis='y',seg=20,rseg=10)
     for sx,dz,dy in ((-1,-.62,.1),(1,-.75,-.03)): sweep([(sx*.06,.93,-.38),(sx*.16,1.0+dy,-.6),(sx*.12,.92+dy,-.85),(sx*.24,.98+dy,-.45+dz)], lambda t: .06+.05*t, lambda t: .022, sc, up=(0,1,0), seg=8, n=5)
     drv = join('driver',(0,.42,-.25)); fp = headbase(); h = M('#7a2412',.5,col2='#e0552a'); cap(h, front=.3, back=-.7)
-    for az,el,L,w,da,de in [(0,72,.34,.15,20,-18),(40,58,.36,.15,14,-6),(-42,56,.38,.15,-14,-4),(85,40,.34,.15,14,6),(-85,42,.34,.15,-14,8),(130,45,.42,.16,8,2),(-130,44,.44,.16,-8,4),(180,62,.46,.17,0,-10),(180,30,.44,.16,6,8),(150,8,.36,.14,8,6),(-150,8,.36,.14,-8,6),(180,-12,.32,.14,0,2),(110,5,.28,.12,10,-6),(-110,5,.28,.12,-10,-6),(155,60,.4,.15,10,0),(-155,62,.42,.15,-10,0)]: spike(az,el,L,w,h,daz=da,dele=de)
+    for az,el,L,w,da,de in [(a,b,c*1.35,d*1.08,e,f) for a,b,c,d,e,f in [(0,72,.34,.15,20,-18),(40,58,.36,.15,14,-6),(-42,56,.38,.15,-14,-4),(85,40,.34,.15,14,6),(-85,42,.34,.15,-14,8),(130,45,.42,.16,8,2),(-130,44,.44,.16,-8,4),(180,62,.46,.17,0,-10),(180,30,.44,.16,6,8),(150,8,.36,.14,8,6),(-150,8,.36,.14,-8,6),(180,-12,.32,.14,0,2),(110,5,.28,.12,10,-6),(-110,5,.28,.12,-10,-6),(155,60,.4,.15,10,0),(-155,62,.42,.15,-10,0)]]: spike(az,el,L,w,h,daz=da,dele=de)
     for az,el,L,w,da,de in [(-50,34,.2,.12,-8,-42),(52,34,.2,.12,8,-42),(4,74,.2,.12,10,-26),(-24,66,.22,.13,-6,-20),(28,66,.22,.13,8,-20)]: spike(az,el,L,w,h if az != 4 else M('#fff2dc',.5),daz=da,dele=de,out=1.02)
     torus((0,HC[1]+.17,HC[2]-.0),.415,.03,M('#30303c',.7),rot=(12,0,0),axis='y',seg=28,rseg=6)
     for sx in (-1,1): torus((sx*.125,HC[1]+.225,HC[2]+.445),.095,.03,yel,rot=(-26,sx*14,0),axis='z',seg=18,rseg=8); ell((sx*.125,HC[1]+.225,HC[2]+.445),(.09,.09,.035),M('#5fd0ff',.08,.4),rot=(-26,sx*14,0),seg=14,rings=8)
@@ -121,6 +129,14 @@ def mochi():
         plate(star(.09),.04,mi,(sx*.66,.3,.35),plane='yz',bev=.012)
     # Kirsche und Sahne hinten
     lathe([(.3,0),(.3,.03),(.24,.09),(.27,.1),(.2,.17),(.22,.18),(.12,.25),(.13,.26),(.01,.35)], cr, (0,.38,-.82), seg=24, smooth=60); ell((0,.76,-.82),(.085,.085,.085),M('#e8244f',.12),seg=16,rings=10); tube([(0,.82,-.82),(.03,.92,-.84),(.09,.97,-.84)],.01,M('#5b8a3a'))
+    # Riesen-Zauberstab
+    cyl((.62,.42,-.5),(.78,1.72,-.92),.03,.026,M('#fff4f4',.35),seg=10); W = V((.8,1.95,-1.0)); plate(star(.27,.55),.1,gd,tuple(W),rot=(0,180,0),bev=.03); plate(heart(.1),.16,M('#ff4f9e',.15,0,.7),tuple(W),rot=(0,180,0),bev=.02); torus(tuple(W),.33,.022,M('#ff9ed2',.2,0,1.2),axis='z',seg=26,rseg=6)
+    for sx in (-1,1): sweep([tuple(W+V((sx*.2,-.12,0))),tuple(W+V((sx*.36,-.02,-.02))),tuple(W+V((sx*.5,.1,-.05)))],lambda t:.07*(1-t*.7),lambda t:.02,cr,up=(0,0,1),seg=7)
+    # Schichtende um 20 Uhr
+    rbox((0,.2,-1.0),(.66,.2,.05),M('#ff4f9e',.4),.02,rot=(-6,0,0)); txt('TEILZEIT',.13,M('#ffffff',.4,0,.6),(0,.2,-1.035),(6,180,0),maxw=.56)
+    cyl((-.6,.42,.12),(-.6,.68,.12),.07,.09,M('#fffdf8',.6),seg=16); cyl((-.6,.5,.12),(-.6,.6,.12),.08,.088,M('#8a5a3a',.7),seg=16); cyl((-.6,.68,.12),(-.6,.72,.12),.096,.09,M('#5a3a2a',.5),seg=16)
+    # Maskottchen: uebermuedeter Marshmallow
+    ell((.6,.6,.1),(.15,.14,.14),M('#fff2fa',.7),seg=16,rings=10); [ell((.6+sx*.06,.62,.225),(.022,.008,.012),M('#3a2030',.4),seg=8,rings=6) for sx in (-1,1)]; [ell((.6+sx*.09,.585,.215),(.025,.016,.01),M('#ff9ac8',.6),seg=8,rings=6) for sx in (-1,1)]; [plate([(0,0),(sx*.16,.09),(sx*.19,.0),(sx*.1,-.05)],.02,cr,(.6+sx*.12,.64,.04),bev=.004) for sx in (-1,1)]; torus((.6,.78,.1),.07,.012,M('#ffd45e',.2,0,1.4),axis='y',seg=16,rseg=5)
     body = join('body')
     bodybase(M('#fff6fa',.6), M('#fff6fa',.6), M('#fff6fa',.6), M('#ffd9bd',.6), M('#ff5fae',.4), w=.165, belly=.6)
     lathe([(.13,.17),(.2,.1),(.34,.0),(.35,.015),(.21,.12),(.14,.18)], M('#ff7ac2',.6), (0,.42,-.25), seg=32, fn=lambda a,h: 1+.07*math.sin(a*10)*(1 if h < .05 else .2)); lathe([(.15,.0),(.31,-.03),(.32,-.015),(.16,.02)], cr, (0,.45,-.25), seg=32, fn=lambda a,h: 1+.09*math.sin(a*12+1))
@@ -156,6 +172,10 @@ def blech():
         cyl((sx*.46,.5,-.76),(sx*.5,.8,-.74),.05,.04,gr,seg=10)
         lathe([(.07,0),(.11,.03),(.13,.16),(.1,.17)], gr, (sx*.25,.46,-.96), rot=(-98,0,0), seg=16); ell((sx*.25,.475,-1.1),(.09,.09,.03),M('#59d9ff',.3,0,2.4),seg=14,rings=6)
     rbox((0,.6,-.86),(.5,.26,.26),gr,.04); plate([(-.055,-.1),(.055,-.1),(.055,.1),(-.055,.1)],.02,M('#ffd23e',.4),(0,.62,-1.0))
+    rbox((0,.76,-1.0),(.62,.24,.03),M('#23232e',.5),.01); txt('BUDGET:',.105,M('#ffffff',.4,0,.8),(0,.81,-1.02),(0,180,0),maxw=.54); txt('3 EURO',.115,M('#ffe04a',.4,0,1.1),(0,.71,-1.02),(0,180,0),maxw=.54)
+    tp = M('#c9b48a',.75)
+    for x,y,z,r in ((.52,.86,-.965,28),(-.52,.88,-.965,-20)): rbox((x,y,z),(.24,.055,.012),tp,.003,rot=(0,0,r),seg=1); rbox((x,y,z-.006),(.24,.055,.012),tp,.003,rot=(0,0,r+80),seg=1)
+    rbox((.35,.525,.5),(.05,.012,.34),tp,.003,rot=(6,24,0),seg=1); rbox((-.69,.4,.2),(.012,.06,.26),tp,.003,rot=(24,0,0),seg=1)
     body = join('body')
     rbox((0,.66,-.27),(.46,.42,.34),og,.07,taper=(1.1,1)); rbox((0,.7,-.1),(.32,.2,.05),wh,.03); ell((0,.7,-.07),(.06,.06,.03),M('#7ff7ff',.2,0,2),seg=14,rings=8); rbox((0,.46,-.27),(.34,.12,.28),gr,.03); cyl((0,.86,-.27),(0,.98,-.27),.1,.1,gr,seg=14)
     for sx in (-1,1):
@@ -166,6 +186,13 @@ def blech():
     for sx in (-1,1): cyl((sx*.42,c[1],c[2]-.02),(sx*.52,c[1],c[2]-.02),.15,.13,gr,seg=20,bev=.02); cyl((sx*.51,c[1],c[2]-.02),(sx*.545,c[1],c[2]-.02),.09,.08,M('#7ff7ff',.2,0,1.6),seg=16); 
     cyl((.17,c[1]+.33,c[2]-.05),(.23,c[1]+.6,c[2]-.09),.018,.012,CHROME,seg=8); ell((.235,c[1]+.63,c[2]-.095),(.055,.055,.055),M('#ff4b3e',.2,0,2),seg=12,rings=8)
     plate([(-.09,0),(.09,0),(.03,.17),(-.03,.17)],.06,wh,(0,c[1]+.33,c[2]+.12),rot=(-24,0,0)); rbox((0,c[1]+.05,c[2]-.35),(.42,.34,.06),gr,.03)
+    # Aufziehschluessel
+    cyl((0,c[1]+.24,c[2]-.3),(0,c[1]+.24,c[2]-.56),.05,.045,CHROME,seg=12)
+    for sx in (-1,1): torus((sx*.17,c[1]+.24,c[2]-.56),.13,.042,M('#ffc93c',.18,.85),axis='z',seg=20,rseg=8)
+    ell((0,c[1]+.24,c[2]-.56),(.08,.08,.05),M('#ffc93c',.18,.85),seg=12,rings=8)
+    # Preisschild an der Antenne
+    tube([(.2,c[1]+.5,c[2]-.08),(.3,c[1]+.44,c[2]-.12)],.008,BLK,seg=5); plate([(-.12,-.07),(.12,-.07),(.12,.07),(-.07,.07),(-.12,.02)],.014,M('#ffffff',.6),(.41,c[1]+.4,c[2]-.13),rot=(0,180,-12),bev=.003); txt('-90%',.085,M('#e8231a',.5,0,.4),(.41,c[1]+.4,c[2]-.145),(0,180,-12)); txt('-90%',.085,M('#e8231a',.5,0,.4),(.41,c[1]+.4,c[2]-.115),(0,0,12))
+
     for i in range(4): rbox((0,c[1]-.06+i*.075,c[2]-.385),(.3,.03,.02),BLK,.006,seg=1)
     def fp(n): 
         o = facepatch((c[0],c[1],0),(1,1,1),n,ang=30,res=2); me = o.data
@@ -189,6 +216,11 @@ def kuro():
         a = -64+i*16; col = pu if i%2 == 0 else M('#efe6ff',.6); r=.72; plate([(-.02,.08),(.02,.08),(sin(8.4)*r,cos(8.4)*r),(-sin(8.4)*r,cos(8.4)*r)],.022 if i%2 else .034,col,(0,.52,-.95),rot=(-20,0,a),bev=.005)
         cyl(tuple(V((0,.52,-.95))),tuple(V((0,.52,-.95))+V((-sin(a)*.77,cos(a)*.77*cos(20),-cos(a)*.77*sin(20)))),.012,.012,M('#c9a45a',.3,.7),seg=6,bev=0)
     ell((0,.53,-.95),(.07,.07,.05),M('#c9a45a',.3,.7),seg=14,rings=8)
+    # Leuchtschild ueber dem Versteck
+    for sx in (-1,1): cyl((sx*.3,.5,-.86),(sx*.32,2.02,-.98),.02,.02,M('#5b5670',.3,.8),seg=8)
+    rbox((0,2.2,-1.0),(1.06,.36,.09),M('#17132a',.4),.04); torus((0,2.2,-1.0),.0001,.0001,dk); tube([(-.5,2.05,-1.055),(-.5,2.35,-1.055),(.5,2.35,-1.055),(.5,2.05,-1.055),(-.5,2.05,-1.055)],.014,tq,n=1,seg=6); tube([(-.5,2.05,-.945),(-.5,2.35,-.945),(.5,2.35,-.945),(.5,2.05,-.945),(-.5,2.05,-.945)],.014,tq,n=1,seg=6)
+    for z,r in ((-1.06,180),(-.94,0)): txt('KEIN NINJA',.17,M('#ff5fd0',.3,0,2.0),(0,2.2,z),(0,r,0),maxw=.86)
+    for z in (-1.0,): plate([(-.11,.0),(-.11,-.13),(-.2,-.13),(0,-.32),(.2,-.13),(.11,-.13),(.11,.0)],.05,M('#ffe04a',.3,0,1.8),(0,2.02,z),bev=.008)
     body = join('body')
     bodybase(M('#2b2547',.75), M('#2b2547',.75), M('#5a34d6',.6), M('#2b2547',.75), M('#1c1830',.6), w=.17, belly=.7, neck='#2b2547')
     for sx in (-1,1): sweep([(sx*.17,.88,-.16),(0,.72,-.09),(sx*-.12,.55,-.1)],lambda t:.035,lambda t:.018,M('#7d55ff',.6),up=(0,0,1),seg=6); torus((sx*.3,.69,.06),.075,.02,M('#c9a45a',.3,.7),rot=(0,sx*60,90),seg=14,rseg=6)
@@ -211,7 +243,12 @@ def kuro():
         cyl(pol(sx*40,56,1.0),pol(sx*42,60,1.62),.15,.012,hood,seg=14,bev=0); cyl(tuple(V(pol(sx*38,55,1.06))+V((0,0,.06))),tuple(V(pol(sx*41,59,1.45))+V((0,0,.035))),.09,.008,M('#ff9ed2',.7),seg=10,bev=0)
     for az in (-24,2,24): lock([pol(az,40,.95),pol(az+4,24,1.08),pol(az+(8 if az>=0 else -8),4,1.05)],.075,M('#efe6ff',.5),up=(sin(az),.2,cos(az)),th=.4)
     rbox((0,HC[1]+.23,HC[2]+.4),(.3,.12,.04),STEEL,.02,rot=(-30,0,0)); plate(star(.05,.35,4),.03,tq,(0,HC[1]+.235,HC[2]+.425),rot=(-30,0,0),bev=.006)
-    spike(180,20,.3,.1,M('#efe6ff',.5),dele=-30); return body, drv, fp, dict(rim=M('#c8c2e8',.2,.8), hub=tq, style='shuriken')
+    spike(180,20,.3,.1,M('#efe6ff',.5),dele=-30)
+    # Tarnung: zwei Zweige
+    for sx in (-1,1):
+        q = V(pol(sx*66,58,1.1)); tube([tuple(q),tuple(q+V((sx*.12,.2,-.02))),tuple(q+V((sx*.16,.4,.02)))],.016,M('#6b4a2e',.8),seg=6)
+        for i in range(6): e = q+V((sx*(.05+.022*i),.09+.058*i,0)); a = i*137; strand([tuple(e),tuple(e+V((sin(a)*.09,.05,cos(a)*.09))),tuple(e+V((sin(a)*.19,.03,cos(a)*.19)))],.055,.012,M('#58b04a',.6),n=3,seg=5)
+    return body, drv, fp, dict(rim=M('#c8c2e8',.2,.8), hub=tq, style='shuriken')
 
 # =============== Tora – Isekai-Trucker ===============
 @racer
@@ -232,6 +269,14 @@ def tora():
     plate(star(.12),.03,og,(-.22,.53,-1.14)); plate(star(.12),.03,og,(.22,.53,-1.14))
     for i in range(7): ell((-.42+i*.14,.77,-1.1),(.03,.022,.022),M(['#ffd23e','#ff4b3e'][i%2],.2,0,2.2),seg=8,rings=6)
     for sx in (-1,1): rbox((sx*.42,.31,-1.13),(.12,.06,.03),M('#ff2f2f',.3,0,1.8),.012)
+    # Portal auf der Ladetuer
+    for i,(r,c_) in enumerate(((.17,'#7af0ff'),(.125,'#b07aff'),(.08,'#ff8af0'),(.035,'#ffffff'))): torus((0,.53,-1.145-.004*i),r,.02,M(c_,.2,0,1.9),axis='z',seg=26,rseg=6)
+    rbox((0,.94,-.98),(1.06,.24,.06),M('#17204a',.4),.02); txt('ISEKAI-EXPRESS',.14,M('#ffe04a',.4,0,1.1),(0,.94,-1.02),(0,180,0),maxw=.96)
+    for sx in (-1,1): cyl((sx*.46,.74,-.96),(sx*.46,.84,-.97),.02,.02,ch,seg=6)
+    # Strichliste der Gelieferten
+    for k in range(3):
+        for i in range(4): rbox((.505,.42+.0,-.98+.02*i+k*.12),(.012,.12,.01),M('#ff4b3e',.5),.002,seg=0)
+        rbox((.507,.42,-.95+k*.12),(.012,.15,.01),M('#ff4b3e',.5),.002,rot=(48,0,0),seg=0)
     body = join('body'); fur = '#ff9d3a'
     bodybase(M('#fbfbf7',.75), M(fur,.8), M(fur,.8), M('#3b5a8f',.8), M('#6b4a2e',.6), w=.23, belly=1.5, neck=fur)
     torus((0,.91,-.27),.16,.055,M('#eef4ff',.8),axis='y',seg=20,rseg=8); sweep([(-.13,.88,-.13),(-.15,.72,-.05),(-.14,.58,-.06)],lambda t:.055,lambda t:.02,M('#eef4ff',.8),up=(0,0,1),seg=6)
@@ -278,6 +323,11 @@ def umeko():
     cyl((0,1.99,-1.12),(0,1.99,-.4),.035,.035,rd,seg=10)
     for i in range(5): plate([(-.095,0),(.095,0),(.085,-.27),(-.085,-.27)],.016,rd if i%2==0 else cr,(-.4+i*.2,1.76,-1.02),bev=.004)
     for sx in (-1,1): lathe([(.05,.0),(.1,.03),(.12,.1),(.1,.17),(.05,.2)],M('#ff5a36',.5,0,1.0),(sx*.62,1.42,-.72),seg=18,fn=lambda a,h:1); cyl((sx*.62,1.62,-.72),(sx*.62,1.75,-.72),.008,.008,BLK,seg=6)
+    # Hoerner des Daemonenkoenigs als Dachschmuck
+    rbox((0,2.05,-1.06),(.3,.2,.06),M('#5b3a2a',.7),.02); [strand([(sx*.12,2.06,-1.08),(sx*.34,2.1,-1.1),(sx*.44,2.32,-1.08),(sx*.33,2.52,-1.04)],.085,.08,M('#6a1f2a',.35,col2='#fff0d0'),seg=9,n=5) for sx in (-1,1)]; txt('1974',.11,M('#ffe04a',.4,0,.7),(0,2.05,-1.1),(0,180,0),maxw=.24)
+    # Trainingsgewichte
+    for sx in (-1,1):
+        rbox((sx*.36,.42,-1.1),(.3,.3,.16),M('#3a3f4e',.4,.6),.04,taper=(.8,1)); torus((sx*.36,.62,-1.1),.075,.022,STEEL,axis='z',seg=16,rseg=6); txt('1000',.12,M('#ffffff',.5,0,.8),(sx*.36,.46,-1.19),(0,180,0),maxw=.25); txt('kg',.11,M('#ffffff',.5,0,.8),(sx*.36,.36,-1.19),(0,180,0))
     body = join('body')
     ki = M('#2f8f4a',.75,col2='#3fa85c'); bodybase(ki, ki, M(SK,.6), ki, M('#fff1d8',.6), w=.175, belly=1.1)
     for sx in (-1,1): sweep([(sx*.14,.92,-.3),(sx*.09,.85,-.13),(sx*-.03,.68,-.08)],lambda t:.035,lambda t:.018,cr,up=(0,0,1),seg=6); ell((sx*.31,.68,.02),(.11,.13,.12),ki,seg=14,rings=8)
@@ -310,6 +360,9 @@ def luna():
             torus((sx*.44,y,-.645+(1.06-y)*-.1),r*.9,.018,cy if sx<0 else pk,rot=(-6,0,0),axis='z',seg=22,rseg=6)
         rbox((sx*.44,1.24,-.88),(.36,.03,.28),M('#ffd84a',.3,0,1.2),.01)
     plate(star(.2,.55),.07,M('#ffd84a',.2,.5),(0,.98,-.92),rot=(-8,0,0),bev=.025); rbox((0,.74,-.88),(.48,.06,.1),CHROME,.02); exhaust(.14,.4,-.84,.26,.05,.08); exhaust(-.14,.4,-.84,.26,.05,.08)
+    for i in range(7):
+        a = -48+i*16; b0 = V((sin(a)*.12,1.1,-1.0)); e = b0+V((sin(a)*.62,cos(a)*.62,0)); m_ = b0+(e-b0)*.3; cyl(tuple(b0),tuple(m_),.022,.022,dk,seg=8,bev=0); cyl(tuple(m_),tuple(e),.034,.03,M(['#ff5fa8','#ffd84a','#5fe08a','#27c4ff','#5fe08a','#ffd84a','#ff5fa8'][i],.2,0,2.2),seg=10); ell(tuple(e),(.032,)*3,M('#ffffff',.2,0,1.6),seg=8,rings=6)
+    rbox((0,.25,-1.12),(.74,.22,.05),pk,.02); txt('ZUGABE!',.17,M('#ffffff',.4,0,.8),(0,.25,-1.155),(0,180,0),maxw=.66)
     body = join('body')
     bodybase(M('#f6f9ff',.55), M('#ffd9bd',.6), M('#262a44',.5), M('#262a44',.6), M('#ff5fa8',.35), w=.165, belly=.6)
     lathe([(.14,.14),(.2,.09),(.33,.0),(.34,.02),(.21,.11)],M('#27c4ff',.5),(0,.42,-.25),seg=32,fn=lambda a,h:1+.06*math.sin(a*9)*(1 if h<.06 else .1)); lathe([(.15,.0),(.3,-.035),(.31,-.02),(.16,.02)],M('#ff5fa8',.5),(0,.445,-.25),seg=32,fn=lambda a,h:1+.08*math.sin(a*11+2))
@@ -344,6 +397,13 @@ def guenther():
     # hohe Rueckenlehne
     plate([(-.24,0),(.24,0),(.29,.62),(.2,.95),(0,1.06),(-.2,.95),(-.29,.62)],.07,wh,(0,.6,-.66),rot=(-8,0,0),bev=.03); plate(heart(.15),.03,pu,(0,1.32,-.8),rot=(-8,0,0),bev=.01); torus((0,1.33,-.795),.0001,.0001,gd)
     plate([(-.05,-.3),(.05,-.3),(.05,.3),(-.05,.3)],.09,gd,(0,1.0,-.73),rot=(-8,0,0),bev=.01)
+    txt('BÄM!',.42,M('#ffe04a',.25,0,.9),(0,1.84,-.86),(10,180,-7),th=.12,ink=True); txt('BÄM!',.42,M('#ff3d6e',.4),(0,1.84,-.79),(-10,0,7),th=.02)
+    # Handspiegel, damit er sich beim Fahren sieht
+    cyl((-.5,.98,.24),(-.56,1.24,.34),.018,.018,gd,seg=8); torus((-.58,1.4,.38),.15,.026,gd,rot=(0,24,0),axis='z',seg=26,rseg=8); ell((-.58,1.4,.38),(.145,.145,.012),M('#dff4ff',.04,1),rot=(0,24,0),seg=20,rings=6)
+    # Rosen
+    for x,y,z in ((.3,.62,.5),(.42,.56,.4),(-.3,.6,.52),(.0,.66,.62)):
+        ell((x,y,z),(.07,.06,.07),M('#e0143c',.45),seg=12,rings=8); [torus((x,y+.015*k,z),.05-.014*k,.017,M(['#ff2f55','#c40f33','#ff5a78'][k],.45),rot=(14*k,40*k,0),axis='y',seg=12,rseg=5) for k in range(3)]; strand([(x,y-.04,z),(x+.1,y-.05,z+.04),(x+.15,y-.02,z+.06)],.035,.01,M('#3a9a4a',.6),n=3,seg=5)
+    for x,y,z,r in ((.62,1.5,-.4,.1),(-.72,1.75,-.5,.075),(.8,1.1,-.1,.06)): plate(star(r,.2,4),.02,M('#ffffff',.2,0,2.0),(x,y,z),bev=0)
     body = join('body')
     bodybase(M('#ffd2ad',.55), M('#ffc93c',.35,.3), M('#ffd2ad',.6), M('#fff4e2',.6), M('#a81fc4',.3), w=.27, belly=.4, neck='#ffd2ad')
     jk = M('#ffc93c',.3,.35,col2='#ffd96a')
@@ -382,7 +442,7 @@ def build(only=None, out='art/glb', blend='art'):
         for o, k in ((body,.24),(drv,.26),(head,.28),(wf,.2),(wr,.2)):   # vereinfachte Fassung fuer entfernte Karts
             n = o.copy(); n.data = o.data.copy(); n.name = o.name+'_lo'; n.data.name = n.name; bpy.context.scene.collection.objects.link(n)
             for v in n.data.edges: v.use_edge_sharp = False
-            bm = bmesh.new(); bm.from_mesh(n.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.004); bm.to_mesh(n.data); bm.free()
+            bm = bmesh.new(); bm.from_mesh(n.data); ul = bm.loops.layers.uv.active; bmesh.ops.delete(bm, geom=[f for f in bm.faces if 1.1 < f.loops[0][ul].uv.x < 1.25], context='FACES'); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.004); bm.to_mesh(n.data); bm.free()
             md = n.modifiers.new('d','DECIMATE'); md.ratio = k; me = bpy.data.meshes.new_from_object(n.evaluated_get(bpy.context.evaluated_depsgraph_get())); n.modifiers.clear(); n.data = me; me.name = n.name; me.set_sharp_from_angle(angle=.9); lows.append(n)
         export(f'{out}/{name}.glb', obs+lows, os.path.abspath(f'{blend}/{name}.blend'))
         t = sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in obs); print('##', name, 'Dreiecke', t, 'fern', sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in lows), [ (o.name, len(o.data.vertices)) for o in obs]); tot += t
