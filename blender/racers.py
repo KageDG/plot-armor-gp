@@ -38,7 +38,7 @@ def wheel(R, W, rim, hub, spokes=5, tread=True, style='spoke'):
     if tread:
         for i in range(15):
             a = i/15*360
-            for sx in (-1, 1): rbox((sx*W*.24, cos(a+sx*6)*R*1.0, sin(a+sx*6)*R*1.0), (W*.4,.03,.055), RUB, .008, rot=(a+sx*6,0,0), seg=1)
+            for sx in (-1, 1): rbox((sx*W*.24, cos(a+sx*6)*R*1.0, sin(a+sx*6)*R*1.0), (W*.4,.03,.055), RUB, .002, rot=(a+sx*6,0,0), seg=0)
     torus((0,0,0), R*.62, .022, rim, seg=26, rseg=8); lathe([(.001,-W*.26),(R*.63,-W*.3),(R*.63,W*.3),(.001,W*.26)], M('#4a5062',.45,.6), seg=22, axis='x')
     for sx in (-1, 1):
         torus((sx*W*.42,0,0), R*.62, .024, rim, seg=26, rseg=8)
@@ -378,6 +378,12 @@ def build(only=None, out='public/models', blend='art'):
         bpy.context.view_layer.update(); bake_ao([body, drv, head], .6, 20, floor=0)
         face.data.transform(Matrix.Translation(-B((0,.93,-.27)))); face.parent = head
         wf.location = B((0,0,0)); wr.location = B((0,0,0)); obs = [body, drv, head, face, wf, wr]
-        export(f'{out}/{name}.glb', obs, os.path.abspath(f'{blend}/{name}.blend'))
-        t = sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in obs); print('##', name, 'Dreiecke', t, [ (o.name, len(o.data.vertices)) for o in obs]); tot += t
+        lows = []
+        for o, k in ((body,.24),(drv,.26),(head,.28),(wf,.2),(wr,.2)):   # vereinfachte Fassung fuer entfernte Karts
+            n = o.copy(); n.data = o.data.copy(); n.name = o.name+'_lo'; n.data.name = n.name; bpy.context.scene.collection.objects.link(n)
+            for v in n.data.edges: v.use_edge_sharp = False
+            bm = bmesh.new(); bm.from_mesh(n.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.004); bm.to_mesh(n.data); bm.free()
+            md = n.modifiers.new('d','DECIMATE'); md.ratio = k; me = bpy.data.meshes.new_from_object(n.evaluated_get(bpy.context.evaluated_depsgraph_get())); n.modifiers.clear(); n.data = me; me.name = n.name; me.set_sharp_from_angle(angle=.9); lows.append(n)
+        export(f'{out}/{name}.glb', obs+lows, os.path.abspath(f'{blend}/{name}.blend'))
+        t = sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in obs); print('##', name, 'Dreiecke', t, 'fern', sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in lows), [ (o.name, len(o.data.vertices)) for o in obs]); tot += t
 if __name__ == '__main__': build(sys.argv[1:] or None)

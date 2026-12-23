@@ -66,7 +66,7 @@ def rbox(c, s, mat, bev=.05, rot=(0,0,0), taper=(1,1), shear=0, seg=3, sub=0, sm
     for v in bm.verts:
         x, y, z = v.co.x, v.co.z, -v.co.y; k = y+.5
         v.co = B((x*s[0]*(1+(taper[0]-1)*k), y*s[1], z*s[2]*(1+(taper[1]-1)*k)+shear*k))
-    mods = [('BEVEL', dict(width=min(bev, min(s)*.49), segments=seg, limit_method='NONE'))]
+    mods = [('BEVEL', dict(width=min(bev, min(s)*.49), segments=seg, limit_method='NONE'))] if seg else []
     if sub: mods.append(('SUBSURF', dict(levels=sub, render_levels=sub)))
     return xf(finish_mesh(bm, mat, smooth=smooth, mods=mods), c, rot)
 def cyl(a, b, r0, r1, mat, seg=18, bev=.012, cap=True):

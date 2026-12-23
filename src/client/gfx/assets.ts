@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CHARS } from '../../shared/content.ts';
 import { smoothNormals } from './materials.ts';
 export type RacerGeo = Record<'body' | 'driver' | 'head' | 'face' | 'wheelF' | 'wheelR', THREE.BufferGeometry>;
-export const racers: RacerGeo[] = [];
+export const racers: RacerGeo[] = [], racersLo: RacerGeo[] = [];
 export const props: Record<string, THREE.BufferGeometry> = {};
 export const tex: Record<string, THREE.Texture> = {};
 const base = (import.meta as any).env?.BASE_URL ?? './';
@@ -18,9 +18,9 @@ export async function loadAll(progress: (f: number) => void) {
   const gl = new GLTFLoader(), tl = new THREE.TextureLoader(); let done = 0; const total = CHARS.length + 5; const tick = () => progress(++done / total);
   const texture = async (k: string, url: string, srgb: boolean, rep = true) => { const t = await tl.loadAsync(base + url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; tex[k] = t; tick(); };
   await Promise.all([
-    ...CHARS.map(async (c, i) => { const g = await gl.loadAsync(`${base}models/${c.id}.glb`); const o: any = {}; g.scene.traverse((m: any) => { if (m.isMesh) o[m.name] = m.name === 'face' ? m.geometry : slim(m.geometry); }); for (const k of ['body', 'driver', 'head']) smoothNormals(o[k]); racers[i] = o; tick(); }),
+    ...CHARS.map(async (c, i) => { const g = await gl.loadAsync(`${base}models/${c.id}.glb`); const o: any = {}, l: any = {}; g.scene.traverse((m: any) => { if (!m.isMesh) return; const lo = m.name.endsWith('_lo'); (lo ? l : o)[m.name.replace('_lo', '')] = m.name === 'face' ? m.geometry : slim(m.geometry); }); for (const k of ['body', 'driver', 'head']) smoothNormals(o[k]); l.face = o.face; racers[i] = o; racersLo[i] = l; tick(); }),
     (async () => { const g = await gl.loadAsync(`${base}models/props.glb`); g.scene.traverse((m: any) => { if (m.isMesh) props[m.name] = slim(m.geometry); }); tick(); })(),
     texture('faces', 'models/faces.webp', true, false), texture('noise', 'textures/noise.webp', false), texture('leaf', 'textures/leaf.webp', true, false), texture('signs', 'textures/signs.webp', true, false),
   ]);
-  tex.faces.flipY = false; tex.faces.needsUpdate = true;
+  for (const k of ['faces', 'leaf']) { tex[k].flipY = false; tex[k].needsUpdate = true; }
 }

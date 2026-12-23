@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export const G = {
   uTime: { value: 0 }, uRim: { value: new THREE.Color('#ffe2c0') }, uRimS: { value: 0.55 }, uShade: { value: new THREE.Color('#8f7fc9') },
-  uSun: { value: new THREE.Vector3(0.4, 0.7, 0.4) }, uWind: { value: 1 }, uPlayer: { value: new THREE.Vector3() }, uNoise: { value: null as THREE.Texture | null },
+  uSun: { value: new THREE.Vector3(0.4, 0.7, 0.4) }, uWind: { value: 1 }, uFill: { value: 0.12 }, uPlayer: { value: new THREE.Vector3() }, uNoise: { value: null as THREE.Texture | null },
 };
 /** weiche Zwei-Stufen-Beleuchtung statt Lambert */
 const RAMP = `float dotNLraw = dot( geometryNormal, directLight.direction );
@@ -36,8 +36,8 @@ const windGLSL = (a: number) => `{ vec3 ip = vec3( 0.0 );\n#ifdef USE_INSTANCING
 export function modelMat(over = true, uniforms?: Record<string, THREE.IUniform>) {
   return patch(new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1 }), {
     key: over ? 'model-o' : 'model', mat: true, uniforms, toon: 0.72,
-    fragPars: over ? 'uniform vec4 uOver; uniform float uRainbow; uniform float uFade;' : '',
-    frag: over ? `if ( uRainbow > 0.0 ) { vec3 rb = 0.5 + 0.5 * cos( 6.2831 * ( vWP.y * 0.45 + uTime * 1.6 + vec3( 0.0, 0.33, 0.67 ) ) ); float fr = pow( 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) ), 1.4 ); outgoingLight = mix( outgoingLight, outgoingLight * 0.5 + rb * ( 0.5 + fr * 1.6 ), uRainbow ); }
+    fragPars: over ? 'uniform float uFill; uniform vec4 uOver; uniform float uRainbow; uniform float uFade;' : '',
+    frag: over ? `outgoingLight += diffuseColor.rgb * uFill * ( 1.0 - metalnessFactor ); if ( uRainbow > 0.0 ) { vec3 rb = 0.5 + 0.5 * cos( 6.2831 * ( vWP.y * 0.45 + uTime * 1.6 + vec3( 0.0, 0.33, 0.67 ) ) ); float fr = pow( 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) ), 1.4 ); outgoingLight = mix( outgoingLight, outgoingLight * 0.5 + rb * ( 0.5 + fr * 1.6 ), uRainbow ); }
       outgoingLight = mix( outgoingLight, uOver.rgb, uOver.a ); if ( uFade < 0.99 ) { float c = mod( floor( gl_FragCoord.x * 0.5 ) + floor( gl_FragCoord.y * 0.5 ) * 2.0, 4.0 ) / 4.0; if ( c >= uFade ) discard; }` : '',
   });
 }

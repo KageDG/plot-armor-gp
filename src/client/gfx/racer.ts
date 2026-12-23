@@ -1,7 +1,7 @@
 // Sichtbares Kart samt Fahrer: Federung, Lenkeinschlag, Kopfdrehung, Mimik, Effekte.
 import * as THREE from 'three';
 import { damp, clamp, lerp } from '../../shared/math.ts';
-import { racers, tex } from './assets.ts';
+import { racers, racersLo, tex } from './assets.ts';
 import { modelMat, outlineMat } from './materials.ts';
 export interface Pose { v: number; steer: number; slip: number; drift: number; air: boolean; airT: number; trick: number; spin: number; boost: number; giant: number; ghost: number; inv: number; shield: number; slow: number; respawn: number }
 export const idlePose = (): Pose => ({ v: 0, steer: 0, slip: 0, drift: 0, air: false, airT: 0, trick: 0, spin: 0, boost: 0, giant: 0, ghost: 0, inv: 0, shield: 0, slow: 0, respawn: 0 });
@@ -52,6 +52,7 @@ export class RacerModel {
   yawOff = 0; trickRot = 0;
   /** Weltlage setzen: Fahrbahnneigung, Driftwinkel, Trick-Drehung */
   place(x: number, y: number, z: number, yaw: number, pitch: number, roll: number) { this.root.position.set(x, y, z); this.root.rotation.set(0, 0, 0); this.root.rotation.order = 'YXZ'; this.root.rotation.set(-pitch, yaw + this.yawOff + this.trickRot, roll); }
-  lod(d: number) { const v = d < 34; for (const o of this.outlines) o.visible = v; }
+  lod(d: number) { const v = d < 26, near = d < 13; for (const o of this.outlines) o.visible = v && near; if (near === this.isNear) return; this.isNear = near; const g = near ? racers[this.ci] : racersLo[this.ci]; this.body.geometry = g.body; this.driver.geometry = g.driver; this.head.geometry = g.head; this.wheels.forEach((w, i) => ((w as THREE.Mesh).geometry = i < 2 ? g.wheelF : g.wheelR)); }
+  private isNear = true;
   dispose() { this.root.removeFromParent(); this.mat.dispose(); this.ol.dispose(); (this.face.material as THREE.Material).dispose(); (this.shield.material as THREE.Material).dispose(); }
 }
