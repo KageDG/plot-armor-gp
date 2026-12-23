@@ -26,6 +26,7 @@ export interface Racer {
   id: number; pid: string | null; name: string; ci: number; build: Build; k: Kart; m: Mods; perks: number[]; lvl: number; xp: number; aura: number;
   item: Item; itemT: number; iu: number; uu: number; xa: number; place: number; fin: number; mind: BotMind; pend: number[] | null; pendT: number;
   safe: number; rev: number; botItemT: number; fists: number; fistT: number; lapSeen: number; topMul: number; seen: boolean; pointsPlace: number; warm: number;
+  /** Kennung und Name des Spielers, dessen Platz gerade ein Bot hält */ was?: string; wasName?: string;
 }
 interface Proj { id: number; type: Pr; s: number; d: number; vd: number; v: number; life: number; by: number; tgt: number; safeT: number }
 interface Trap { id: number; type: Tp; s: number; d: number; life: number; by: number; arm: number }
@@ -47,6 +48,17 @@ export function cleanMsg(m: any): ClientMsg {
   };
 }
 
+/** Zustände fremder Hosts prüfen, bevor sie Anzeige oder Spiel erreichen. Ungültiges wird verworfen. */
+export function cleanHost(m: any): HostMsg | null {
+  const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v), rows = (a: any, max: number, min: number): number[][] | null => (Array.isArray(a) && a.length <= max && a.every((r: any) => Array.isArray(r) && r.length >= min && r.length <= 60 && r.every(fin)) ? a : null);
+  if (!m || typeof m !== 'object' || !['lobby', 'race', 'end'].includes(m.ph) || !Array.isArray(m.pl) || m.pl.length > GRID || !Array.isArray(m.ids) || !Array.isArray(m.ev) || !fin(m.t) || !fin(m.q)) return null;
+  const race = m.ph !== 'lobby', k = rows(m.k, GRID, race ? KO.fin + 1 : 0), pr = rows(m.pr, 80, 4), tp = rows(m.tp, 40, 5), mt = rows(m.mt, 12, 4), pd = rows(m.pd, GRID, 3), res = rows(m.res, GRID, 4); if (!k || !pr || !tp || !mt || !pd || !res) return null; if (race && (k.length !== GRID || m.pl.length !== GRID)) return null;
+  const int = (v: unknown, a: number, b: number) => num(v, a, b, a) | 0; const bits = (v: unknown) => String(v ?? '').replace(/[^01]/g, '').slice(0, 200);
+  return { ph: m.ph, t: m.t, q: m.q | 0, tr: int(m.tr, 0, TRACKS.length - 1), lb: num(m.lb, -1, 99, -1), code: String(m.code ?? '').slice(0, 12), pl: m.pl.map((p: any) => [String(p?.[0] ?? '?').slice(0, 24), int(p?.[1], 0, CHARS.length - 1), p?.[2] ? 1 : 0, p?.[3] ? 1 : 0, num(p?.[4], 0, 1e9), int(p?.[5], -1, TRACKS.length - 1)]), k: k.map(r => r.map((v, i) => (i === KO.item ? int(v, 0, ITEMS.length - 1) : i === KO.place ? int(v, 1, GRID) : i === KO.lvl ? int(v, 0, LEVEL_XP.length) : v))), pr: pr.filter(r => r[1] >= 0 && r[1] <= 3), tp: tp.filter(r => r[1] >= 0 && r[1] <= 2), mt, bx: bits(m.bx), ob: bits(m.ob), pd: pd.filter(r => r.slice(2).every(p => Number.isInteger(p) && p >= 0 && p < PERKS.length)), res, ids: m.ids.slice(0, GRID).map((v: unknown) => String(v ?? '').slice(0, 64)),
+    ev: m.ev.filter((e: any) => Array.isArray(e) && e.length >= 2 && e.length < 9 && fin(e[0]) && typeof e[1] === 'string' && e.slice(2).every(fin) && okEv(e)).slice(-60) };
+}
+const okEv = (e: any[]) => { const [, t, a, b, c] = e, id = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < GRID; if (t === 'x') return true; if (!id(a)) return false; return t === 'h' ? id(c) : t === 'p' ? Number.isInteger(b) && b >= 0 && b < PERKS.length : t === 'u' ? Number.isInteger(b) && b > 0 && b < ITEMS.length : true; };
+
 export interface HostOpts { solo?: boolean; track?: number; diff?: number; code?: string; laps?: number; bots?: { name: string; ci: number }[] }
 export class RoomHost {
   ph: 'lobby' | 'race' | 'end' = 'lobby'; t = 0; q = 1; trackIdx = 0; lb = -1;
@@ -56,8 +68,8 @@ export class RoomHost {
   constructor(public opts: HostOpts = {}) { this.rnd = rng((Date.now() ^ (Math.random() * 1e9)) >>> 0); this.q = 1 + Math.floor(this.rnd() * 1e6); }
 
   // ---------- Spieler ----------
-  join(pid: string) { if (this.players.has(pid) || this.players.size >= GRID) return this.players.has(pid); this.players.set(pid, { pid, msg: cleanMsg({}), idle: 0 }); return true; }
-  leave(pid: string) { this.players.delete(pid); for (const r of this.racers) if (r.pid === pid) { r.pid = null; r.mind = newMind(0.6, this.rnd()); r.name = '(Bot) ' + r.name.slice(0, 9); } }
+  join(pid: string) { if (this.players.has(pid) || this.players.size >= GRID) return this.players.has(pid); this.players.set(pid, { pid, msg: cleanMsg({}), idle: 0 }); if (this.ph !== 'lobby') for (const r of this.racers) if (!r.pid && r.was === pid) { r.pid = pid; r.name = r.wasName ?? r.name; r.iu = r.uu = r.xa = -1; } return true; }
+  leave(pid: string) { this.players.delete(pid); for (const r of this.racers) if (r.pid === pid) { r.was = pid; r.wasName = r.name; r.pid = null; r.mind = newMind(0.6, this.rnd()); r.name = '(Bot) ' + r.name.slice(0, 9); } }
   input(pid: string, raw: unknown) {
     const p = this.players.get(pid); if (!p) return;
     const m = (p.msg = cleanMsg(raw)); p.idle = 0;
@@ -68,7 +80,7 @@ export class RoomHost {
       k.x = a[0]; k.y = a[1]; k.z = a[2]; k.yaw = a[3]; k.v = clamp(a[4], -10, 70); k.slip = a[5]; k.steer = a[6]; k.drift = Math.sign(a[7]); k.tier = clamp(a[8] | 0, 0, 3); k.boost = clamp(a[9], 0, 8); k.air = !!a[13]; k.trick = a[14] ? 1 : 0; k.respawn = clamp(a[15], 0, 3);
       k.s = mod(a[10], this.tr.L); k.d = clamp(a[11], -14, 14); k.lap = clamp(a[12] | 0, k.lap - 1, k.lap + 1); k.i = Math.floor(k.s / this.tr.step) % this.tr.n;
     }
-    if (r.iu < 0) { r.iu = m.iu; r.uu = m.uu; r.xa = m.xa; }
+    if (r.iu < 0) { m.k = null; r.iu = m.iu; r.uu = m.uu; r.xa = m.xa; }
     if (m.xa > r.xa) { this.gain(r, Math.min(60, m.xa - r.xa), 0.55); r.xa = m.xa; }
     if (m.iu > r.iu) { r.iu = m.iu; this.useItem(r); }
     if (m.uu > r.uu) { r.uu = m.uu; this.useUlt(r); }
@@ -128,7 +140,8 @@ export class RoomHost {
       const k = r.k; for (let i = 0; i < k.st.length; i++) k.st[i] = Math.max(0, k.st[i] - dt);
       r.safe = Math.max(0, r.safe - dt);
       if (r.rev > 0) { r.rev -= dt; if (r.rev <= 0) this.boost(r, 1.6, 1.3); }
-      if (!r.pid) this.botTick(r, dt, frozen, was, lead, oth, haz);
+      const away = !!r.pid && !this.opts.solo && (this.players.get(r.pid)?.idle ?? 9) > 2.5;
+      if (!r.pid || away) this.botTick(r, dt, frozen, was, lead, oth, haz);
       else if (!frozen && !this.opts.solo) { k.x += Math.sin(k.yaw) * k.v * dt; k.z += Math.cos(k.yaw) * k.v * dt; k.s = mod(k.s + k.v * dt * 0.98, tr.L); } // kurz weiterrechnen bis zur nächsten Meldung
       if (frozen) continue;
       if (r.itemT > 0) r.itemT = Math.max(0, r.itemT - dt);

@@ -22,13 +22,13 @@ Handy im selben WLAN: `http://<IP deines Rechners>:8787` öffnen. Damit klappt a
 | `npm test` | zwölf komplette Rennen ohne Grafik als Regressionstest |
 | `docker compose up -d --build` | Server im Container; NGINX-Beispiel in `docs/nginx.conf` |
 
-## Öffentlich ins Netz stellen (kostenlos)
+## Öffentlich spielen
 
-1. Dieses Repo zu GitHub hochladen.
-2. Bei [Render](https://render.com) **New > Blueprint** wählen und das Repo verbinden. `render.yaml` enthält alle Einstellungen.
-3. Nach dem Bauen gibt es eine öffentliche Adresse `https://….onrender.com`. Privaten Raum erstellen, **Einladungslink teilen**, fertig.
+**GitHub Pages (Standard, kein Server nötig).** Jeder Push auf `main` baut das Spiel und veröffentlicht es. Einmalig unter *Settings > Pages* als Quelle „GitHub Actions“ wählen.
 
-Im kostenlosen Tarif schläft der Server nach 15 Minuten ohne Besucher ein und braucht dann rund eine Minute zum Aufwachen. Jeder andere Host mit Node oder Docker geht genauso.
+Online-Räume laufen dort per Peer-to-Peer (WebRTC): Der Browser eines Spielers ist Host und rechnet Bots, Items und Platzierung, alle anderen sind direkt mit ihm verbunden. Der öffentliche PeerJS-Vermittler hilft nur beim Verbindungsaufbau. Verlässt der Host das Spiel oder sperrt sein Handy, übernimmt der Nächste das laufende Rennen; wer zurückkommt, bekommt sein Kart wieder. In strengen Mobilfunk- oder Firmennetzen kann die direkte Verbindung scheitern. Mitspieler können technisch die IP-Adresse der anderen sehen.
+
+**Eigener Server.** Mit `npm start`, Docker oder dem Render-Blueprint `render.yaml` übernimmt ein Node-Server die Host-Rolle. Das ist robuster und hängt von keinem Mitspieler ab.
 
 ## Steuerung
 

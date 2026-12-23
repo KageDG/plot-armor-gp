@@ -26,10 +26,12 @@ export class Race {
   msgOut(): ClientMsg { return { n: save.name, c: save.char, b: build(save.char) as Build, r: false, v: -1, q: this.q, k: this.hostT > -4 ? packKart(this.k) : null, iu: counters.iu, uu: counters.uu, pk: this.pk, xa: this.xa }; }
   pickCard(i: number) { const m = this.link.msg, p = m?.pd.find(p => p[0] === this.slot); if (p && this.pk[0] !== p[1]) { this.pk = [p[1], i]; audio.play('karte'); } }
 
-  update(dt: number) {
+  /** nach einer Pause (Handy gesperrt) dort weitermachen, wohin der Vertretungs-Bot gefahren ist */
+  private resync(a: number[]) { const k = this.k; k.x = a[0]; k.y = a[1]; k.z = a[2]; k.yaw = a[3]; k.v = a[4]; k.s = a[10]; k.d = a[11]; k.lap = a[12]; k.i = this.tr.locate(k.x, k.z, -1).i; k.air = false; k.drift = 0; k.respawn = 0; k.surfVy = 0; this.camInit = false; }
+  update(dt: number, gap = 0) {
     const L = this.link, tr = this.tr, k = this.k; this.time += dt; G.uTime.value += dt; const msg = L.msg; if (!msg || msg.q !== this.q || msg.ph === 'lobby') return; this.warm += dt;
-    this.hostT = L.kind === 'local' || L.kind === 'room' && (L as any).isHost ? msg.t : damp(this.hostT + dt, msg.t + Math.min(0.4, (performance.now() - L.at) / 1000), 6, dt); if (Math.abs(this.hostT - msg.t) > 1.2) this.hostT = msg.t;
-    const mine = msg.k[this.slot], T = this.hostT, frozen = T < 0; if (!mine) return; const curve = Math.abs(tr.curvAt(k.s + 6 + k.v * 0.25)); this.ctl.update(dt, curve, !!k.drift); const act = this.ctl.take(); const fin = mine[KO.fin] > 0; if (fin && !this.fin) this.fin = T;
+    this.hostT = L.kind === 'local' || L.isHost ? msg.t : damp(this.hostT + dt, msg.t + Math.min(0.4, (performance.now() - L.at) / 1000), 6, dt); if (Math.abs(this.hostT - msg.t) > 1.2) this.hostT = msg.t;
+    const mine = msg.k[this.slot], T = this.hostT, frozen = T < 0; if (!mine) return; if (L.kind !== 'local' && (gap > 2.4 || (this.fresh && T > 0.4))) this.resync(mine); this.fresh = false; const curve = Math.abs(tr.curvAt(k.s + 6 + k.v * 0.25)); this.ctl.update(dt, curve, !!k.drift); const act = this.ctl.take(); const fin = mine[KO.fin] > 0; if (fin && !this.fin) this.fin = T;
     // Status vom Host übernehmen
     if (msg !== this.stSeen) { this.stSeen = msg; for (let i = 0; i < k.st.length; i++) k.st[i] = mine[KO.st + i]; } else for (let i = 0; i < k.st.length; i++) k.st[i] = Math.max(0, k.st[i] - dt);
     // --- eigenes Kart ---
@@ -64,12 +66,12 @@ export class Race {
       case 'wall': audio.play('wand', 0.8); this.shake = Math.max(this.shake, 0.3); this.buzz(25); this.fx.burst(P.Twinkle, k.x, k.y + 0.5, k.z, 8, 6, ['#ffd98a', '#ffffff'], { add: 0.8 }); break; case 'bump': audio.play('rempler', 0.8); this.shake = Math.max(this.shake, 0.14); this.fx.burst(P.Bang, k.x, k.y + 0.7, k.z, 2, 2, ['#fff3b0'], { s0: 0.9, g: 0, life: 0.22 }); break;
       case 'respawn': audio.play('verloren', 0.8); this.events.push({ k: 'msg', t: 'RETCON!', c: '#8fe9ff' }); break; case 'slip': audio.play('turbo', 0.35, 0, 1.4); this.events.push({ k: 'msg', t: 'Windschatten!', c: '#bff4ff' }); break; }
   }
-  private sayT = -9;
+  private fresh = true; private sayT = -9;
   /** Spruch der eigenen Figur, nicht öfter als alle paar Sekunden */
   private say(i: number, force = false) { if (!force && this.time - this.sayT < 7) return; this.sayT = this.time; this.events.push({ k: 'say', t: CHARS[this.me.ci].say[i] }); }
   private buzz(ms: number) { try { if (this.ctl.touched) navigator.vibrate?.(ms); } catch { /* */ } }
   private remote(v: View, h: number[], msg: HostMsg, dt: number) {
-    const L = this.link, exact = L.kind === 'local' || (L.kind === 'room' && (L as any).isHost && !msg.ids[this.views.indexOf(v)]); let a = h;
+    const L = this.link, exact = L.kind === 'local' || (L.isHost && !msg.ids[this.views.indexOf(v)]); let a = h;
     if (!exact) { const H = v.hist, last = H[H.length - 1]; if (!last || msg.t > last.t) { H.push({ t: msg.t, k: h }); if (H.length > 8) H.shift(); } const rt = this.hostT - 0.13; let i = H.length - 1; while (i > 0 && H[i].t > rt) i--; const A = H[i], B = H[i + 1]; if (B) { const f = clamp((rt - A.t) / Math.max(0.001, B.t - A.t), 0, 1), D = Math.hypot(B.k[0] - A.k[0], B.k[2] - A.k[2]); a = D > 14 ? B.k : A.k.map((q, n) => (n === 3 ? A.k[3] + wrapPi(B.k[3] - A.k[3]) * f : n === 10 ? mod(A.k[10] + (mod(B.k[10] - A.k[10] + this.tr.L / 2, this.tr.L) - this.tr.L / 2) * f, this.tr.L) : n < 6 ? lerp(q, B.k[n], f) : B.k[n])); } else { const ex = clamp(rt - A.t, 0, 0.2); a = [...A.k]; a[0] += Math.sin(a[3]) * a[4] * ex; a[2] += Math.cos(a[3]) * a[4] * ex; } }
     const sm = exact ? 1 : 1 - Math.exp(-22 * dt); const jump = Math.hypot(a[0] - v.x, a[2] - v.z) > 12; const q = jump ? 1 : sm; v.vy = (a[1] - v.y) / Math.max(dt, 0.001); v.x = lerp(v.x, a[0], q); v.y = lerp(v.y, a[1], q); v.z = lerp(v.z, a[2], q); v.yaw += wrapPi(a[3] - v.yaw) * q; v.v = a[4]; v.s = a[10]; v.d = a[11]; v.lap = a[12]; const p = v.pose; p.v = a[4]; p.slip = lerp(p.slip, a[5], q); p.steer = a[6]; p.drift = a[7]; v.tier = a[8]; v.boost = p.boost = a[9]; p.air = !!a[13]; p.airT = p.air ? p.airT + dt : 0; p.trick = a[14]; p.respawn = a[15]; const S = KO.st; p.spin = h[S + St.Spin]; p.shield = h[S + St.Shield]; p.inv = h[S + St.Inv]; p.giant = h[S + St.Giant]; p.slow = h[S + St.Slow] + h[S + St.Filler]; p.ghost = h[S + St.Ghost];
   }
