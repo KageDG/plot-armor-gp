@@ -1,0 +1,33 @@
+{
+  "name": "plot-armor-gp",
+  "version": "1.0.0",
+  "description": "PLOT ARMOR GP – Anime-Parodie-Fun-Racer mit RPG-Level-ups, Bots und Online-Multiplayer",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "vite --host",
+    "server": "tsx watch server/index.ts",
+    "build": "tsc --noEmit && vite build && npm run build:server",
+    "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-server/index.js",
+    "start": "node dist-server/index.js",
+    "test": "tsx test/run.ts",
+    "desktop": "npm run build && electron desktop/main.cjs",
+    "models": "python3 blender/build_all.py",
+    "audio": "python3 tools/audio/build.py"
+  },
+  "dependencies": {
+    "@fontsource/dela-gothic-one": "^5.3.1",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
