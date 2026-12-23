@@ -16,10 +16,9 @@
     "audio": "python3 tools/audio/build.py",
     "package:mac": "npm run build && npx --yes @electron/packager . \"Plot Armor GP\" --platform=darwin --arch=arm64,x64 --out=release --overwrite --icon=public/icon.png --ignore=\"^/(src|blender|art|tools|test|dev|docs|server|release|public)\"",
     "package:win": "npm run build && npx --yes @electron/packager . \"Plot Armor GP\" --platform=win32 --arch=x64 --out=release --overwrite --ignore=\"^/(src|blender|art|tools|test|dev|docs|server|release|public)\"",
-    "models": "python3 blender/textures.py && python3 blender/faces.py && python3 blender/props.py && python3 blender/racers.py"
+    "models": "python3 blender/textures.py && python3 blender/faces.py && python3 blender/props.py && python3 blender/racers.py && python3 tools/pack.py"
   },
   "dependencies": {
-    "three": "^0.188.0",
     "ws": "^8.23.4"
   },
   "devDependencies": {
@@ -27,8 +26,13 @@
     "@types/three": "^0.188.0",
     "@types/ws": "^8.18.2",
     "esbuild": "^0.28.2",
+    "three": "^0.188.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
+  },
+  "author": "Kage",
+  "engines": {
+    "node": ">=20"
   }
 }

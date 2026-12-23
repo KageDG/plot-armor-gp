@@ -239,7 +239,7 @@ def buildings():
     for i,(x,c,h) in enumerate(((-1.5,'#ff5fa8',0),(-.75,'#ffd23e',.1),(0,'#5fd8ff',-.04),(.75,'#8dff9a',.08),(1.5,'#ff8a3e',.02))): ell((x,.55+h,0),(.32,.5,.28),M(c,.7),seg=12,rings=8); ell((x,1.22+h,0),(.27,.27,.27),M('#ffd9bd',.7),seg=12,rings=8); ell((x,1.32+h,-.03),(.3,.26,.3),M(['#5a3020','#23202c','#e8c060','#6a3a8f','#c0392b'][i],.6),seg=12,rings=8,fn=lambda x,y,z:[x,max(y,-.02),z*(.8 if z>0 and y<.1 else 1)]); [strand([(x+sx*.26,.8+h,0),(x+sx*.42,1.2+h,.05),(x+sx*.36,1.6+h,.05)],.09,.09,M(c,.7),seg=6,root=1) for sx in (-1,1)]
     done('fans',.5)
 BL = M('#23232e',.5)
-def build(out='public/models/props.glb'):
+def build(out='art/glb/props.glb'):
     reset(); items(); trees(); rocks(); buildings(); x = 0
     export(out, OUT)
     for o in OUT: o.location.x = x; x += max(2, o.dimensions.x)+1

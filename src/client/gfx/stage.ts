@@ -3,14 +3,14 @@ import * as THREE from 'three';
 import { clamp, damp } from '../../shared/math.ts';
 import { G } from './materials.ts';
 import { tex } from './assets.ts';
-import { QUALITY, type Quality } from './quality.ts';
+import { QUALITY, markSlow, type Quality } from './quality.ts';
 import { col, THEMES, type Theme } from './themes.ts';
 import { buildSky } from './sky.ts';
 const VS = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
 export class Stage {
   r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(70, 1, 0.3, 900); sun = new THREE.DirectionalLight(); hemi = new THREE.HemisphereLight(); q: Quality; theme: Theme = THEMES[0];
   private sky?: ReturnType<typeof buildSky>; private rt?: THREE.WebGLRenderTarget; private b: THREE.WebGLRenderTarget[] = []; private fs = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); private fsS = new THREE.Scene(); private fsC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private down: THREE.ShaderMaterial; private up: THREE.ShaderMaterial; private fin: THREE.ShaderMaterial; w = 1; h = 1; scale = 1; private ft = 16; private adj = 0; fx = { speed: 0, bw: 0, flash: 0, flashC: new THREE.Color('#fff'), aura: 0, auraC: new THREE.Color('#fff') }; auto = true;
+  private down: THREE.ShaderMaterial; private up: THREE.ShaderMaterial; private fin: THREE.ShaderMaterial; w = 1; h = 1; scale = 1; private ft = 16; private adj = 0; private slow = 0; fx = { speed: 0, bw: 0, flash: 0, flashC: new THREE.Color('#fff'), aura: 0, auraC: new THREE.Color('#fff') }; auto = true;
   constructor(public canvas: HTMLCanvasElement, qi: number) {
     this.q = QUALITY[qi]; this.r = new THREE.WebGLRenderer({ canvas, antialias: !this.q.post, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: location.search.includes('shot') });
     this.r.toneMapping = THREE.NeutralToneMapping; this.r.shadowMap.enabled = this.q.shadow > 0; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.info.autoReset = false;
@@ -55,6 +55,6 @@ export class Stage {
       const s = G.uSun.value.clone().multiplyScalar(500).add(this.cam.position).project(this.cam), dir = new THREE.Vector3(); this.cam.getWorldDirection(dir); f.sunP.value.set(s.x * 0.5 + 0.5, s.y * 0.5 + 0.5, clamp(dir.dot(G.uSun.value) * 1.4 - 0.1, 0, 1)); this.pass(this.fin, null);
     } else { r.setRenderTarget(null); r.render(this.scene, this.cam); }
     // Auflösung automatisch an die Bildrate anpassen
-    if (this.auto && dt > 0 && dt < 0.2) { this.ft = damp(this.ft, dt * 1000, 1.2, dt); this.adj += dt; if (this.adj > 1.6) { this.adj = 0; if (this.ft > 21 && this.scale > 0.55) { this.scale = Math.max(0.55, this.scale - 0.1); this.resize(); this.ft = 17; } else if (this.ft < 14 && this.scale < 1 && this.ft > 0) { this.scale = Math.min(1, this.scale + 0.05); this.resize(); } } }
+    if (this.auto && dt > 0 && dt < 0.2) { this.ft = damp(this.ft, dt * 1000, 1.2, dt); this.adj += dt; if (this.adj > 1.6) { this.adj = 0; if (this.ft > 21 && this.scale > 0.55) { this.scale = Math.max(0.55, this.scale - 0.1); this.resize(); this.ft = 17; } else if (this.ft > 27 && this.scale <= 0.56 && ++this.slow === 4) markSlow(); else if (this.ft < 14 && this.scale < 1 && this.ft > 0) { this.scale = Math.min(1, this.scale + 0.05); this.resize(); } } }
   }
 }

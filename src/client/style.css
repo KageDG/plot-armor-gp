@@ -66,3 +66,5 @@ input[type=text]{width:100%;min-height:50px;border-radius:13px;border:3px solid 
 @media (hover:hover) and (pointer:fine){#cards kbd{display:block;position:absolute;left:-6px;top:-10px;background:var(--ink);color:#fff;border-radius:7px;padding:1px 7px;font:800 12px Rund}}
 @media (max-height:700px) and (orientation:portrait){.quote small{display:none}.btn.big{min-height:60px;font-size:25px}.stats div{font-size:11px;padding:3px 5px}#cut{height:150px}}
 @media (prefers-reduced-motion:reduce){#load::before,#cut::before{animation:none}}
+@media (orientation:landscape){#home>div:first-child>div:last-child{justify-content:flex-start!important}#home .logo{margin-left:8px}}
+@media (orientation:landscape) and (max-height:480px){#home{gap:4px;overflow:hidden}#home .logo{display:none}.who h1{font-size:22px}.info{gap:6px}#home .quote{padding:4px 10px;font-size:13px}#home .btn.big{min-height:46px}#home .btn{min-height:42px;font-size:14px;padding:5px 8px}}

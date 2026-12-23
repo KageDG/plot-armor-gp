@@ -367,7 +367,7 @@ def guenther():
     for i in range(4): sweep([(-.16+i*.107,HC[1]+.47,HC[2]+.02),(-.16+i*.107,HC[1]+.655,HC[2]+.36),(-.13+i*.088,HC[1]+.58,HC[2]+.76)],lambda t:.012,lambda t:.008,M('#c77dff',.3),seg=6,n=6)
     return body, drv, fp, dict(rim=gd, hub=pu, spokes=5)
 
-def build(only=None, out='public/models', blend='art'):
+def build(only=None, out='art/glb', blend='art'):
     os.makedirs(out, exist_ok=True); os.makedirs(blend, exist_ok=True); tot = 0
     for name, fn in R.items():
         if only and name not in only: continue
