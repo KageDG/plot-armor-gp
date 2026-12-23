@@ -17,9 +17,10 @@ export type HostEv = [number, string, ...number[]];
 export interface HostMsg {
   ph: 'lobby' | 'race' | 'end'; t: number; q: number; tr: number; lb: number; code: string;
   /** Name, Figur, Bot?, bereit?, Kampfkraft, Stimme */
-  pl: [string, number, number, number, number, number][]; me?: number;
+  pl: [string, number, number, number, number, number][]; 
   k: number[][]; pr: number[][]; tp: number[][]; mt: number[][]; bx: string; ob: string; ev: HostEv[]; pd: number[][];
   res: number[][];
+  /** Spieler-Kennung je Platz ('' = Bot) */ ids: string[];
 }
 export interface Racer {
   id: number; pid: string | null; name: string; ci: number; build: Build; k: Kart; m: Mods; perks: number[]; lvl: number; xp: number; aura: number;
@@ -46,7 +47,7 @@ export function cleanMsg(m: any): ClientMsg {
   };
 }
 
-export interface HostOpts { solo?: boolean; track?: number; diff?: number; code?: string; laps?: number }
+export interface HostOpts { solo?: boolean; track?: number; diff?: number; code?: string; laps?: number; bots?: { name: string; ci: number }[] }
 export class RoomHost {
   ph: 'lobby' | 'race' | 'end' = 'lobby'; t = 0; q = 1; trackIdx = 0; lb = -1;
   players = new Map<string, Player>(); racers: Racer[] = []; tr!: Track;
@@ -83,10 +84,10 @@ export class RoomHost {
     const nb = GRID - humans.length; // Bots füllen immer auf 8 auf
     for (let i = 0; i < GRID; i++) {
       const h = i >= nb ? humans[i - nb] : null, ci = h ? h.msg.c : free.length ? free.pop()! : Math.floor(this.rnd() * CHARS.length);
-      const skill = clamp([0.35, 0.65, 0.95][diff] + (this.rnd() - 0.5) * 0.3, 0.1, 1), bl = [0, 3, 6][diff];
+      const fix = !h ? this.opts.bots?.[i] : undefined; const skill = clamp([0.35, 0.65, 0.95][diff] + (this.rnd() - 0.5) * 0.3, 0.1, 1), bl = [0, 3, 6][diff];
       const build: Build = h ? h.msg.b : [bl, bl, bl, bl, Math.floor(this.rnd() * 4)];
       const k = spawnKart(this.tr, i);
-      this.racers.push({ id: i, pid: h?.pid ?? null, name: h ? h.msg.n : names.pop()!, ci, build, k, m: computeMods(ci, build, []), perks: [], lvl: 0, xp: 0, aura: 25, item: 0, itemT: 0, iu: h?.msg.iu ?? 0, uu: h?.msg.uu ?? 0, xa: 0, place: i + 1, fin: 0, mind: newMind(skill, this.rnd() * 10), pend: null, pendT: 0, safe: 0, rev: 0, botItemT: 0, fists: 0, fistT: 0, lapSeen: 0, topMul: 1, seen: false, pointsPlace: GRID, warm: this.rnd() });
+      this.racers.push({ id: i, pid: h?.pid ?? null, name: h ? h.msg.n : (fix?.name ?? names.pop()!), ci: fix?.ci ?? ci, build, k, m: computeMods(fix?.ci ?? ci, build, []), perks: [], lvl: 0, xp: 0, aura: 25, item: 0, itemT: 0, iu: h?.msg.iu ?? 0, uu: h?.msg.uu ?? 0, xa: 0, place: i + 1, fin: 0, mind: newMind(skill, this.rnd() * 10), pend: null, pendT: 0, safe: 0, rev: 0, botItemT: 0, fists: 0, fistT: 0, lapSeen: 0, topMul: 1, seen: false, pointsPlace: GRID, warm: this.rnd() });
       if (h) { h.msg.r = false; }
     }
   }
@@ -304,6 +305,7 @@ export class RoomHost {
       pr: race ? this.projs.map(p => [p.id, p.type, r2(p.s), r2(p.d)]) : [], tp: race ? this.traps.map(p => [p.id, p.type, r2(p.s), r2(p.d), p.by]) : [], mt: race ? this.meteors.map(m => [m.id, r2(m.s), r2(m.d), r2(m.t)]) : [],
       bx: race ? this.boxT.map(t => (t > 0 ? 1 : 0)).join('') : '', ob: race ? this.orbT.map(t => (t > 0 ? 1 : 0)).join('') : '',
       ev: this.ev.map(e => e.e), pd: race ? this.racers.filter(r => r.pend && r.pid).map(r => [r.id, ...r.pend!]) : [],
+      ids: race ? this.racers.map(r => r.pid ?? '') : [...this.players.keys()],
       res: this.ph === 'end' ? this.racers.map(r => [r.id, r.place, r2(r.fin), r.lvl]) : [],
     };
   }

@@ -17,7 +17,6 @@
     "audio": "python3 tools/audio/build.py"
   },
   "dependencies": {
-    "@fontsource/dela-gothic-one": "^5.3.1",
     "three": "^0.188.0",
     "ws": "^8.23.4"
   },

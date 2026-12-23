@@ -41,7 +41,7 @@ export function modelMat(over = true, uniforms?: Record<string, THREE.IUniform>)
       outgoingLight = mix( outgoingLight, uOver.rgb, uOver.a ); if ( uFade < 0.99 ) { float c = mod( floor( gl_FragCoord.x * 0.5 ) + floor( gl_FragCoord.y * 0.5 ) * 2.0, 4.0 ) / 4.0; if ( c >= uFade ) discard; }` : '',
   });
 }
-export function propMat(o: Partial<PatchOpts> = {}) { return patch(new THREE.MeshStandardMaterial({ vertexColors: true }), { key: 'prop' + (o.key ?? ''), mat: true, toon: 0.6, ...o, ...{ key: 'prop' + (o.key ?? '') } }); }
+export function propMat(o: Partial<PatchOpts> = {}) { return patch(new THREE.MeshStandardMaterial({ vertexColors: true }), { mat: true, toon: 0.6, ...o, key: 'prop' + (o.key ?? '') }); }
 
 export function outlineMat(color = '#1c1030', width = 0.012) {
   return new THREE.ShaderMaterial({

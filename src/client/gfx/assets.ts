@@ -15,12 +15,12 @@ function slim(g: THREE.BufferGeometry) {
   return g;
 }
 export async function loadAll(progress: (f: number) => void) {
-  const gl = new GLTFLoader(), tl = new THREE.TextureLoader(); let done = 0; const total = CHARS.length + 5; const tick = () => progress(++done / total);
+  const gl = new GLTFLoader(), tl = new THREE.TextureLoader(); let done = 0; const total = CHARS.length + 7; const tick = () => progress(++done / total);
   const texture = async (k: string, url: string, srgb: boolean, rep = true) => { const t = await tl.loadAsync(base + url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; tex[k] = t; tick(); };
   await Promise.all([
     ...CHARS.map(async (c, i) => { const g = await gl.loadAsync(`${base}models/${c.id}.glb`); const o: any = {}, l: any = {}; g.scene.traverse((m: any) => { if (!m.isMesh) return; const lo = m.name.endsWith('_lo'); (lo ? l : o)[m.name.replace('_lo', '')] = m.name === 'face' ? m.geometry : slim(m.geometry); }); for (const k of ['body', 'driver', 'head']) smoothNormals(o[k]); l.face = o.face; racers[i] = o; racersLo[i] = l; tick(); }),
     (async () => { const g = await gl.loadAsync(`${base}models/props.glb`); g.scene.traverse((m: any) => { if (m.isMesh) props[m.name] = slim(m.geometry); }); tick(); })(),
-    texture('faces', 'models/faces.webp', true, false), texture('noise', 'textures/noise.webp', false), texture('leaf', 'textures/leaf.webp', true, false), texture('signs', 'textures/signs.webp', true, false),
+    texture('faces', 'models/faces.webp', true, false), texture('noise', 'textures/noise.webp', false), texture('leaf', 'textures/leaf.webp', true, false), texture('signs', 'textures/signs.webp', true, false), texture('fx', 'textures/fx.webp', true, false), texture('shouts', 'textures/shouts.webp', true, false),
   ]);
   for (const k of ['faces', 'leaf']) { tex[k].flipY = false; tex[k].needsUpdate = true; }
 }

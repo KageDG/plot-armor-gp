@@ -5,7 +5,7 @@ from fontTools.ttLib import TTFont
 OUT = 'public/textures'; os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.expanduser('~/.fonts'), exist_ok=True)
 def rgb(h, a=1): h = h.lstrip('#'); return tuple(int(h[i:i+2],16)/255 for i in (0,2,4))+(a,)
 def fonts():
-    for f, n in ((sorted(glob.glob('node_modules/@fontsource/dela-gothic-one/files/*latin-400-normal.woff2')), 'DelaLatin'),):
+    for f, n in ((sorted(glob.glob('src/client/fonts/dela-gothic-one-latin-400-normal.woff2')), 'DelaLatin'),):
         t = TTFont([x for x in f if 'latin-ext' not in x][0]); t.flavor = None
         for r in t['name'].names:
             if r.nameID in (1,4,6,16): r.string = n
