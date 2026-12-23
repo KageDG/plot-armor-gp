@@ -86,7 +86,7 @@ export class World {
     const t = this.tr, T = this.theme, P = { x: 0, y: 0, z: 0 };
     // Turbofelder
     const quad = (s: number, d: number, hw: number, len: number, up: number, seg = 6, hf?: (q: number) => number) => { const p: number[] = [], uv: number[] = [], ix: number[] = []; for (let i = 0; i <= seg; i++) for (const k of [-1, 1]) { t.pos(s + (i / seg) * len, d + k * hw, P); p.push(P.x, P.y + up + (hf ? hf(i / seg) : 0), P.z); uv.push(k * 0.5 + 0.5, i / seg); } for (let i = 0; i < seg; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } const g = this.keep(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
-    const pm = this.keep(new THREE.ShaderMaterial({ transparent: true, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide, uniforms: { uTime: G.uTime, c: { value: col(T.pad) }, r: { value: 1 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    const pm = this.keep(new THREE.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide, uniforms: { uTime: G.uTime, c: { value: col(T.pad) }, r: { value: 1 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
       fragmentShader: 'varying vec2 u; uniform float uTime; uniform vec3 c; void main(){ float x = abs( u.x - 0.5 ) * 2.0; float v = fract( u.y * 3.0 + x * 0.75 - uTime * 2.6 ); float ch = smoothstep( 0.0, 0.08, v ) * smoothstep( 0.55, 0.45, v ); float ed = smoothstep( 0.86, 0.94, x ); vec3 k = mix( c * 0.22, c * 1.15 + 0.06, max( ch * step( x, 0.86 ), ed ) ); gl_FragColor = vec4( k, 0.96 ); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
     for (const p of t.pads) this.group.add(new THREE.Mesh(quad(p.s, p.d, 1.75, 4.6, 0.045), pm));
     for (const r of t.ramps) {
@@ -182,7 +182,7 @@ export class World {
       this.gate('daemon', 9.9, 1.0); this.side('dojo', 6.0, 24, 1.5, 2); this.side('dojo', 13.6, -24, 1.4, 2);
       this.scatter(Math.round(80 * k), 3, 60, 3.4, (x, y, z) => { const s = 0.8 + R() * 1.5; this.put(R() < 0.55 ? 'lava2' : 'zacken', x, y - 0.6, z, undefined, s); this.dark(x, z, 4 * s); }, y => y > this.waterY - 1.5);
       this.scatter(70, 2.6, 50, 1.6, (x, y, z) => this.put('lava1', x, y, z, undefined, 0.5 + R() * 1.2)); this.scatter(44, 2.2, 26, 1.4, (x, y, z) => this.put('kristall', x, y - 0.15, z, undefined, 0.6 + R() * 1.0), y => y > this.waterY + 0.4);
-      for (const a of [0.7, 1.05, 18.7]) for (const g of [-1, 1]) { const s = t.at(a), p = t.pos(s, g * (t.wAt(s) + SHOULDER + 1.6)); this.put('fans', p.x, p.y - 0.25, p.z, t.yawAt(s) - (g * Math.PI) / 2, 1); }
+      for (const a of [0.7, 1.05, 20.4]) for (const g of [-1, 1]) { const s = t.at(a), p = t.pos(s, g * (t.wAt(s) + SHOULDER + 1.6)); this.put('fans', p.x, p.y - 0.25, p.z, t.yawAt(s) - (g * Math.PI) / 2, 1); }
     } else if (T === 1) {
       this.city();
       for (let i = 0; i < 40; i++) { const s = (i / 40) * t.L + 4; if (t.tunnel[Math.floor(mod(s, t.L) / t.step)]) continue; const g = i % 2 ? 1 : -1, p = t.pos(s, g * (t.wAt(s) + SHOULDER + 0.25)); this.put('strassenlampe', p.x, p.y, p.z, t.yawAt(s) - (g * Math.PI) / 2, 1); }

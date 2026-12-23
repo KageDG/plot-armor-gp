@@ -24,12 +24,12 @@ export class RoomLink implements Link {
   private constructor(room: any, code: string) { this.room = room; this.code = code; }
   static async open(code: string): Promise<RoomLink> {
     const lobby = await (globalThis as any).claude.use('room'); if (!lobby) throw new Error('Hier ist kein Online-Raum verfügbar. Dafür musst du angemeldet sein.'); const room = await lobby.join('gp-' + code.toLowerCase()); const l = new RoomLink(room, code);
-    room.presence({ j: l.since }); l.off.push(room.onPeers((c: any) => l.peers(c.peers), () => l.onClose?.('Der Raum wurde geschlossen.'))); return l;
+    room.presence({ j: l.since }); const vis = () => { if (document.hidden && l.host) room.presence({ j: (l.since = Date.now()), s: null }).catch(() => {}); }; document.addEventListener('visibilitychange', vis); l.off.push(() => document.removeEventListener('visibilitychange', vis)); l.off.push(room.onPeers((c: any) => l.peers(c.peers), () => l.onClose?.('Der Raum wurde geschlossen.'))); return l;
   }
   private peers(ps: any[]) {
     const V = ps.filter(p => p.kind === 'viewer'); const me = V.find(p => p.sameTab); if (!me) return; this.pid = me.peer;
     const ord = V.filter(p => typeof p.presence.j === 'number').sort((a, b) => a.presence.j - b.presence.j || (a.peer < b.peer ? -1 : 1)); const h = ord[0]?.peer ?? ''; if (h !== this.hostPeer) { this.hostPeer = h; if (h !== this.pid) this.host = null; }
-    if (this.hostPeer === this.pid) { if (this.wait < 1.2) return; if (!this.host) { this.host = new RoomHost({ code: this.code }); this.known.clear(); } const now = new Set(V.map(p => p.peer)); for (const id of this.known) if (!now.has(id)) { this.host.leave(id); this.known.delete(id); } for (const p of V) { if (!this.known.has(p.peer) && this.host.join(p.peer)) this.known.add(p.peer); if (!p.sameTab && p.presence.m) this.host.input(p.peer, p.presence.m); } }
+    if (this.hostPeer === this.pid) { if (this.wait < 1.2) return; if (!this.host) { this.host = this.msg && this.msg.ph !== 'lobby' && performance.now() - this.at < 8000 ? RoomHost.adopt(this.msg, this.code) : new RoomHost({ code: this.code }); this.known.clear(); const here = new Set(V.map(p => p.peer)); for (const r of this.host.racers) if (r.pid && !here.has(r.pid)) this.host.leave(r.pid); } const now = new Set(V.map(p => p.peer)); for (const id of this.known) if (!now.has(id)) { this.host.leave(id); this.known.delete(id); } for (const p of V) { if (!this.known.has(p.peer) && this.host.join(p.peer)) this.known.add(p.peer); if (!p.sameTab && p.presence.m) this.host.input(p.peer, p.presence.m); } }
     else { const p = V.find(q => q.peer === this.hostPeer), s = p?.presence.s as HostMsg | undefined; if (s && typeof s === 'object' && Array.isArray(s.k) && s !== this.msg) { this.msg = s; this.at = performance.now(); this.seen = this.at; } }
   }
   get isHost() { return !!this.host; }

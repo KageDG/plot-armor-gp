@@ -68,10 +68,19 @@ export class RoomHost {
       k.x = a[0]; k.y = a[1]; k.z = a[2]; k.yaw = a[3]; k.v = clamp(a[4], -10, 70); k.slip = a[5]; k.steer = a[6]; k.drift = Math.sign(a[7]); k.tier = clamp(a[8] | 0, 0, 3); k.boost = clamp(a[9], 0, 8); k.air = !!a[13]; k.trick = a[14] ? 1 : 0; k.respawn = clamp(a[15], 0, 3);
       k.s = mod(a[10], this.tr.L); k.d = clamp(a[11], -14, 14); k.lap = clamp(a[12] | 0, k.lap - 1, k.lap + 1); k.i = Math.floor(k.s / this.tr.step) % this.tr.n;
     }
+    if (r.iu < 0) { r.iu = m.iu; r.uu = m.uu; r.xa = m.xa; }
     if (m.xa > r.xa) { this.gain(r, Math.min(60, m.xa - r.xa), 0.55); r.xa = m.xa; }
     if (m.iu > r.iu) { r.iu = m.iu; this.useItem(r); }
     if (m.uu > r.uu) { r.uu = m.uu; this.useUlt(r); }
     if (r.pend && m.pk[0] === r.pend[0]) this.pick(r, m.pk[1]);
+  }
+
+  /** Übernimmt ein laufendes Rennen aus dem letzten Zustand, wenn der bisherige Host den Raum verlässt. */
+  static adopt(m: HostMsg, code: string) {
+    const h = new RoomHost({ code }); h.trackIdx = clamp(m.tr | 0, 0, TRACKS.length - 1); h.tr = getTrack(h.trackIdx); h.ph = m.ph === 'end' ? 'end' : 'race'; h.endAt = 10; h.t = num(m.t, -5, 1e4); h.q = m.q; h.seq = Math.max(0, ...m.ev.map(e => e[0])) + 50; h.boxT = h.tr.boxes.map(() => 0); h.orbT = h.tr.orbs.map(() => 0);
+    m.k.forEach((a, i) => { const p = m.pl[i], k = spawnKart(h.tr, i), ci = num(p[1], 0, CHARS.length - 1) | 0, b: Build = [0, 0, 0, 0, 0]; k.x = a[0]; k.y = a[1]; k.z = a[2]; k.yaw = a[3]; k.v = a[4]; k.s = a[10]; k.d = a[11]; k.lap = a[12]; k.air = !!a[13]; k.i = Math.floor(k.s / h.tr.step) % h.tr.n; for (let q = 0; q < St.N; q++) k.st[q] = a[KO.st + q];
+      h.racers.push({ id: i, pid: m.ids[i] || null, name: String(p[0]).slice(0, 22), ci, build: b, k, m: computeMods(ci, b, []), perks: [], lvl: a[KO.lvl], xp: a[KO.xp], aura: a[KO.aura], item: a[KO.item], itemT: a[KO.itemT], iu: -1, uu: -1, xa: -1, place: a[KO.place], fin: a[KO.fin], mind: newMind(0.6, i * 1.3), pend: null, pendT: 0, safe: 1, rev: 0, botItemT: 2, fists: 0, fistT: 0, lapSeen: k.lap, topMul: 1, seen: false, pointsPlace: a[KO.place], warm: 1 }); });
+    return h;
   }
 
   // ---------- Rennen aufsetzen ----------

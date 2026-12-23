@@ -67,7 +67,7 @@ function showResults(h: Hud) {
 async function backToLobby() { if (!race) return; cover('Zurück in den Raum …'); await soon(() => { leaveRace(); garage = new Garage(); }); uncover(); lobby(); }
 
 function frame(now: number) {
-  requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (loading || !st) return; const dt = clamp(raw, 0.001, 0.05); fps += (1 / Math.max(raw, 0.001) - fps) * 0.05;
+  requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (loading || !st) return; const dt = clamp(raw, 0.001, mode === 'online' && race ? 0.24 : 0.05); fps += (1 / Math.max(raw, 0.001) - fps) * 0.05;
   if (link && !paused) link.tick(link.kind === 'local' ? dt : clamp(raw, 0.001, 0.25));
   if (link && link.kind !== 'local') { const m = link.msg; if (!race) { link.send(msgOf()); lob?.(m, link.pid, vote, ready); if (m && m.ph === 'race' && m.t < 3 && m.ids.includes(link.pid)) { ready = false; begin(m); return; } } else if (m && (m.q !== race.q || m.ph === 'lobby')) { if (m.ph === 'lobby' && !resShown) { backToLobby(); return; } if (m.ph === 'race' && m.q !== race.q && m.ids.includes(link.pid)) { begin(m); return; } } }
   if (race && !paused) { race.update(dt); const h = race.hud; if (h && hudV) { hudV.update(h, fps); for (const e of race.events) hudV.event(e, h); race.events.length = 0; if (h.ph === 'end' && !resShown) setTimeoutOnce(h); } } else if (garage) garage.update(dt);
