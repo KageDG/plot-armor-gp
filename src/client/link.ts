@@ -1,5 +1,6 @@
 // Verbindung zum Host: lokal (Einzelspieler), WebSocket-Server oder Claude-Raum (ein Mitspieler hostet).
 import { GRID, RoomHost, cleanHost, type ClientMsg, type HostMsg, type HostOpts } from '../shared/host.ts';
+import { T as _t } from '../shared/lang.ts';
 export interface Link { kind: 'local' | 'ws' | 'room' | 'p2p'; pid: string; msg: HostMsg | null; at: number; send(m: ClientMsg): void; tick(dt: number): void; close(): void; onClose?: (why: string) => void; ping: number; code: string; isHost?: boolean }
 export class LocalLink implements Link {
   kind = 'local' as const; pid = 'ich'; msg: HostMsg | null = null; at = 0; host: RoomHost; ping = 0; code = '';
@@ -8,12 +9,13 @@ export class LocalLink implements Link {
   tick(dt: number) { this.host.tick(dt); this.msg = this.host.snapshot(); this.at = performance.now(); }
   close() {}
 }
+const ERR: Record<string, string> = { full: _t('The room is full.', 'Der Raum ist voll.'), busy: _t('The server is full.', 'Der Server ist voll.'), gone: _t('This room does not exist (any more).', 'Diesen Raum gibt es nicht (mehr).') };
 export class WsLink implements Link {
   kind = 'ws' as const; pid = ''; msg: HostMsg | null = null; at = 0; ping = 0; code = ''; onClose?: (why: string) => void; private ws: WebSocket; private last = 0; private closed = false;
   constructor(url: string, room: string, public ready: () => void) {
     this.ws = new WebSocket(url); this.ws.onopen = () => this.ws.send(JSON.stringify({ t: 'join', room })); const pi = setInterval(() => { if (this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'ping', at: performance.now() })); }, 2000);
-    this.ws.onmessage = e => { const d = JSON.parse(e.data); if (d.t === 'hi') { this.pid = d.pid; this.code = d.code; this.ready(); } else if (d.t === 'pong') this.ping = performance.now() - d.at; else if (d.t === 'err') { this.closed = true; this.onClose?.(d.m); this.ws.close(); } else if (d.t === 's') { const s = cleanHost(d.s); if (s) { this.msg = s; this.at = performance.now(); } } };
-    this.ws.onclose = () => { clearInterval(pi); if (!this.closed) { this.closed = true; this.onClose?.(this.pid ? 'Verbindung zum Server verloren.' : 'Kein Spielserver erreichbar.'); } };
+    this.ws.onmessage = e => { const d = JSON.parse(e.data); if (d.t === 'hi') { this.pid = d.pid; this.code = d.code; this.ready(); } else if (d.t === 'pong') this.ping = performance.now() - d.at; else if (d.t === 'err') { this.closed = true; this.onClose?.(ERR[d.m] ?? String(d.m).slice(0, 80)); this.ws.close(); } else if (d.t === 's') { const s = cleanHost(d.s); if (s) { this.msg = s; this.at = performance.now(); } } };
+    this.ws.onclose = () => { clearInterval(pi); if (!this.closed) { this.closed = true; this.onClose?.(this.pid ? _t('Lost connection to the server.', 'Verbindung zum Server verloren.') : _t('No game server reachable.', 'Kein Spielserver erreichbar.')); } };
   }
   send(m: ClientMsg) { const n = performance.now(); if (n - this.last < 40 || this.ws.readyState !== 1) return; this.last = n; this.ws.send(JSON.stringify({ t: 'm', m })); }
   tick() {} close() { this.closed = true; this.ws.close(); }
@@ -23,8 +25,8 @@ export class RoomLink implements Link {
   kind = 'room' as const; pid = ''; msg: HostMsg | null = null; at = 0; ping = 0; code: string; onClose?: (why: string) => void; private room: any; private host: RoomHost | null = null; private hostPeer = ''; private acc = 0; private since = Date.now(); private off: (() => void)[] = []; private cl = 0; private known = new Set<string>(); private last = 0; private seen = 0; private wait = 0; private rawS: unknown = null;
   private constructor(room: any, code: string) { this.room = room; this.code = code; }
   static async open(code: string): Promise<RoomLink> {
-    const lobby = await (globalThis as any).claude.use('room'); if (!lobby) throw new Error('Hier ist kein Online-Raum verfügbar. Dafür musst du angemeldet sein.'); const room = await lobby.join('gp-' + code.toLowerCase()); const l = new RoomLink(room, code);
-    room.presence({ j: l.since }); const vis = () => { if (document.hidden && l.host) room.presence({ j: (l.since = Date.now()), s: null }).catch(() => {}); }; document.addEventListener('visibilitychange', vis); l.off.push(() => document.removeEventListener('visibilitychange', vis)); l.off.push(room.onPeers((c: any) => l.peers(c.peers), () => l.onClose?.('Der Raum wurde geschlossen.'))); return l;
+    const lobby = await (globalThis as any).claude.use('room'); if (!lobby) throw new Error(_t('No online room available here. You need to be signed in for that.', 'Hier ist kein Online-Raum verfügbar. Dafür musst du angemeldet sein.')); const room = await lobby.join('gp-' + code.toLowerCase()); const l = new RoomLink(room, code);
+    room.presence({ j: l.since }); const vis = () => { if (document.hidden && l.host) room.presence({ j: (l.since = Date.now()), s: null }).catch(() => {}); }; document.addEventListener('visibilitychange', vis); l.off.push(() => document.removeEventListener('visibilitychange', vis)); l.off.push(room.onPeers((c: any) => l.peers(c.peers), () => l.onClose?.(_t('The room was closed.', 'Der Raum wurde geschlossen.')))); return l;
   }
   private peers(ps: any[]) {
     const V = ps.filter(p => p.kind === 'viewer'); const me = V.find(p => p.sameTab); if (!me) return; this.pid = me.peer;
@@ -51,14 +53,14 @@ export class PeerLink implements Link {
     const { Peer } = await import('peerjs'), l = new PeerLink(); l.Peer = Peer; if (server) { const [host, port] = server.split(':'); l.cfg = { host, port: Number(port) || 443, path: '/', secure: location.protocol === 'https:', config: { iceServers: [] } }; }
     l.me = await l.mk(undefined, 12000); l.pid = l.me.id; l.me.on('connection', (c: any) => l.accept(c)); l.me.on('disconnected', () => { if (!l.dead) setTimeout(() => { try { l.me.reconnect(); } catch { /* */ } }, 1500); });
     const want = code ? [code] : ['OFFEN1', 'OFFEN2', 'OFFEN3', 'OFFEN4', 'OFFEN5'];
-    try { for (const c of want) { l.code = c; const r = await l.enter(c); if (r === 'ok') { l.watch(); return l; } if (r === 'voll' && code) throw new Error('Der Raum ist voll.'); } throw new Error('Gerade ist kein Raum frei. Versuch es gleich noch einmal.'); } catch (e) { l.close(); throw e; }
+    try { for (const c of want) { l.code = c; const r = await l.enter(c); if (r === 'ok') { l.watch(); return l; } if (r === 'voll' && code) throw new Error(_t('The room is full.', 'Der Raum ist voll.')); } throw new Error(_t('No room is free right now. Try again in a moment.', 'Gerade ist kein Raum frei. Versuch es gleich noch einmal.')); } catch (e) { l.close(); throw e; }
   }
   private id(c: string) { return 'plot-armor-gp-' + c.toLowerCase(); }
-  private mk(id: string | undefined, ms: number): Promise<any> { return new Promise((ok, no) => { const p = id ? new this.Peer(id, this.cfg ?? {}) : new this.Peer(this.cfg ?? {}); const t = setTimeout(() => { p.destroy(); no(new Error('Der Vermittler antwortet nicht. Bist du online?')); }, ms); p.once('open', () => { clearTimeout(t); ok(p); }); p.on('error', (e: any) => { if (p.open) return; clearTimeout(t); p.destroy(); no(Object.assign(new Error(e?.type === 'unavailable-id' ? 'belegt' : 'Der Vermittler ist nicht erreichbar. Bitte später noch einmal versuchen.'), { type: e?.type })); }); }); }
+  private mk(id: string | undefined, ms: number): Promise<any> { return new Promise((ok, no) => { const p = id ? new this.Peer(id, this.cfg ?? {}) : new this.Peer(this.cfg ?? {}); const t = setTimeout(() => { p.destroy(); no(new Error(_t('The matchmaker isn’t answering. Are you online?', 'Der Vermittler antwortet nicht. Bist du online?'))); }, ms); p.once('open', () => { clearTimeout(t); ok(p); }); p.on('error', (e: any) => { if (p.open) return; clearTimeout(t); p.destroy(); no(Object.assign(new Error(e?.type === 'unavailable-id' ? 'belegt' : _t('The matchmaker is unreachable. Please try again later.', 'Der Vermittler ist nicht erreichbar. Bitte später noch einmal versuchen.')), { type: e?.type })); }); }); }
   /** Raum betreten: zuerst anklopfen, sonst selbst Host werden */
   private async enter(c: string): Promise<'ok' | 'voll'> {
     for (let i = 0; i < 4; i++) { const r = await this.dial(this.id(c), 7000); if (r === 'ok' || r === 'voll') return r; if (r === 'weg') { try { await this.openDoor(); this.become(new RoomHost({ code: c })); return 'ok'; } catch (e: any) { if (e?.type !== 'unavailable-id') throw e; } } await new Promise(f => setTimeout(f, 700 + Math.random() * 900)); }
-    throw new Error('Keine direkte Verbindung möglich. Oft hilft es, wenn alle im WLAN sind.');
+    throw new Error(_t('No direct connection possible. It often helps if everyone is on Wi-Fi.', 'Keine direkte Verbindung möglich. Oft hilft es, wenn alle im WLAN sind.'));
   }
   private dial(id: string, ms: number): Promise<'ok' | 'voll' | 'weg' | 'zeit'> {
     return new Promise(done => {
@@ -79,7 +81,7 @@ export class PeerLink implements Link {
   private async hostGone() {
     if (this.dead || this.moving || this.host) return; this.moving = true; const old = this.up; this.up = null; try { old?.close(); } catch { /* */ } const q = this.order.slice(1);
     for (let i = 0; i < q.length && !this.dead; i++) { if (q[i] === this.pid) { const m = this.msg; this.become(m && m.ph !== 'lobby' ? RoomHost.adopt(m, this.code) : new RoomHost({ code: this.code })); this.doorT = 0.1; return; } for (let n = 0; n < 3; n++) { const r = await this.dial(q[i], 5000); if (r === 'ok') { this.moving = false; return; } if (r === 'weg') break; } }
-    if (this.dead) return; try { const r = await this.enter(this.code); if (r === 'ok') { this.moving = false; return; } } catch { /* */ } this.onClose?.('Die Verbindung zum Raum ist abgerissen.');
+    if (this.dead) return; try { const r = await this.enter(this.code); if (r === 'ok') { this.moving = false; return; } } catch { /* */ } this.onClose?.(_t('Lost connection to the room.', 'Die Verbindung zum Raum ist abgerissen.'));
   }
   /** Als Host zurücktreten, etwa wenn das Handy in den Hintergrund geht */
   private async stepDown(to?: string) { if (!this.host) return; const o = this.order.filter(p => p !== this.pid); for (const c of this.conns.values()) this.push(c, true); this.host = null; const cs = [...this.conns.values()]; this.conns.clear(); setTimeout(() => cs.forEach(c => c.close()), 300); this.door?.destroy(); this.door = null; this.order = [this.pid, ...o, this.pid]; if (to) { this.moving = true; const r = await this.dial(to, 6000); this.moving = false; if (r !== 'ok') this.hostGone(); } else this.away = true; }

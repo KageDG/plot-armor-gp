@@ -14,7 +14,7 @@ const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js
 /** Vorschau für geteilte Links (WhatsApp, Discord …); braucht absolute Adressen */
 function preview(html: string, h: import('node:http').IncomingHttpHeaders) {
   const host = String(h['x-forwarded-host'] ?? h.host ?? ''); if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return html; const o = `${h['x-forwarded-proto'] === 'https' ? 'https' : 'http'}://${host}`;
-  return html.replace('</head>', `<meta property="og:type" content="website"><meta property="og:title" content="Plot Armor GP"><meta property="og:description" content="Anime-Parodie-Fun-Racer: driften, leveln, Attacken brüllen. Direkt im Browser."><meta property="og:url" content="${o}/"><meta property="og:image" content="${o}/vorschau.jpg"><meta name="twitter:card" content="summary_large_image"></head>`);
+  return html.replace('</head>', `<meta property="og:type" content="website"><meta property="og:title" content="Plot Armor GP"><meta property="og:description" content="A shonen parody fun racer: drift, level up, scream your attacks. Right in your browser."><meta property="og:url" content="${o}/"><meta property="og:image" content="${o}/vorschau.jpg"><meta name="twitter:card" content="summary_large_image"></head>`);
 }
 /** große Dateien einmal packen und im Speicher halten */
 const packed = new Map<string, { m: number; b: Buffer }>();
@@ -24,7 +24,7 @@ const http = createServer(async (req, res) => {
   let p: string; try { p = normalize(join(ROOT, decodeURIComponent(url.pathname))); } catch { res.writeHead(400).end(); return; }
   if (p !== ROOT && !p.startsWith(ROOT + sep)) { res.writeHead(403).end(); return; }
   try { let f = await stat(p); if (f.isDirectory()) f = await stat((p = join(p, 'index.html'))); const tag = `"${f.size.toString(36)}-${Math.round(f.mtimeMs).toString(36)}"`, isPage = p.endsWith('index.html'); if (!isPage && req.headers['if-none-match'] === tag) { res.writeHead(304, { etag: tag }).end(); return; } let b: Uint8Array = await readFile(p); if (isPage) b = Buffer.from(preview(String(b), req.headers)); const enc: Record<string, string> = isPage ? {} : { etag: tag }; if (!isPage && /\.(glb|js|css|json)$/.test(p) && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''))) { let c = packed.get(p); if (!c || c.m !== f.mtimeMs) packed.set(p, (c = { m: f.mtimeMs, b: gzipSync(b, { level: 6 }) })); b = c.b; enc['content-encoding'] = 'gzip'; } res.writeHead(200, { ...enc, vary: 'accept-encoding', 'content-type': MIME[extname(p)] ?? 'application/octet-stream', 'cache-control': p.includes(`${sep}assets${sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff' }); res.end(req.method === 'HEAD' ? undefined : b); }
-  catch { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Nicht gefunden. Wurde schon "npm run build" ausgeführt?'); }
+  catch { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Not found. Did you run "npm run build"?'); }
 });
 
 interface Room { code: string; pub: boolean; host: RoomHost; sockets: Map<string, WebSocket>; empty: number; acc: number }
@@ -32,11 +32,11 @@ const rooms = new Map<string, Room>(); const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ2345
 const makeCode = () => { for (;;) { const c = [...randomBytes(5)].map(b => ABC[b % 32]).join(''); if (!rooms.has(c)) return c; } };
 const open = (code: string, pub: boolean): Room => { const r: Room = { code, pub, host: new RoomHost({ code }), sockets: new Map(), empty: 0, acc: 0 }; rooms.set(code, r); return r; };
 function find(want: string): Room | string {
-  if (want === 'NEU') return rooms.size >= MAX_ROOMS ? 'Der Server ist voll.' : open(makeCode(), false);
-  if (want) { const r = rooms.get(want); return r ? (r.sockets.size >= GRID ? 'Der Raum ist voll.' : r) : 'Diesen Raum gibt es nicht (mehr).'; }
+  if (want === 'NEU') return rooms.size >= MAX_ROOMS ? 'busy' : open(makeCode(), false);
+  if (want) { const r = rooms.get(want); return r ? (r.sockets.size >= GRID ? 'full' : r) : 'gone'; }
   // schnelles Spiel: bevorzugt Räume in der Lobby, sonst dort warten, sonst neu
   const pub = [...rooms.values()].filter(r => r.pub && r.sockets.size < GRID).sort((a, b) => Number(b.host.ph === 'lobby') - Number(a.host.ph === 'lobby') || b.sockets.size - a.sockets.size);
-  return pub[0] ?? (rooms.size >= MAX_ROOMS ? 'Der Server ist voll.' : open(makeCode(), true));
+  return pub[0] ?? (rooms.size >= MAX_ROOMS ? 'busy' : open(makeCode(), true));
 }
 const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 4096, perMessageDeflate: false });
 wss.on('connection', ws => {
@@ -45,7 +45,7 @@ wss.on('connection', ws => {
   ws.on('message', raw => {
     if (--budget < 0) return; let d: any; try { d = JSON.parse(String(raw)); } catch { return; } if (!d || typeof d !== 'object') return;
     if (d.t === 'ping') return void send({ t: 'pong', at: Number(d.at) || 0 });
-    if (d.t === 'join' && !room) { const r = find(String(d.room ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5)); if (typeof r === 'string') { send({ t: 'err', m: r }); return void ws.close(); } if (!r.host.join(pid)) { send({ t: 'err', m: 'Der Raum ist voll.' }); return void ws.close(); } room = r; r.sockets.set(pid, ws); send({ t: 'hi', pid, code: r.code }); return; }
+    if (d.t === 'join' && !room) { const r = find(String(d.room ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5)); if (typeof r === 'string') { send({ t: 'err', m: r }); return void ws.close(); } if (!r.host.join(pid)) { send({ t: 'err', m: 'full' }); return void ws.close(); } room = r; r.sockets.set(pid, ws); send({ t: 'hi', pid, code: r.code }); return; }
     if (d.t === 'm' && room) room.host.input(pid, d.m);
   });
   ws.on('close', () => { clearInterval(refill); clearInterval(beat); clearTimeout(kick); if (room) { room.host.leave(pid); room.sockets.delete(pid); } }); ws.on('error', () => ws.terminate());
@@ -58,5 +58,5 @@ setInterval(() => {
     r.acc += dt; if (r.acc >= (r.host.ph === 'lobby' ? 0.2 : 0.045)) { r.acc = 0; const s = JSON.stringify({ t: 's', s: r.host.snapshot() }); for (const w of r.sockets.values()) if (w.readyState === w.OPEN && w.bufferedAmount < 65536) w.send(s); }
   }
 }, 16);
-http.listen(PORT, () => console.log(`Plot Armor GP läuft auf http://localhost:${PORT}`));
+http.listen(PORT, () => console.log(`Plot Armor GP running at http://localhost:${PORT}`));
 for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { wss.clients.forEach(c => c.terminate()); http.close(() => process.exit(0)); });

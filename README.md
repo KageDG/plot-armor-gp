@@ -1,77 +1,88 @@
 # Plot Armor GP
 
-Anime-Parodie-Fun-Racer in 3D für Handy (Portrait zuerst), Browser und PC. Mit RPG-Level-ups mitten im Rennen, Ultis, Bots und Online-Multiplayer.
+[Deutsch](README.de.md)
 
-![Menü und drei Strecken](docs/screenshot.webp)
+A 3D fun racer that parodies shonen anime, for phones (portrait first), browsers and desktop. With RPG level-ups in the middle of the race, ultimates, bots and online multiplayer.
 
-## Schnellstart
+**Play:** https://kagedg.github.io/plot-armor-gp/
+
+![Menu and three tracks](docs/screenshot.webp)
+
+The game starts in English. German is available in the options or with `?lang=de`.
+
+## Quick start
 
 ```bash
 npm install
 npm run build
-npm start          # http://localhost:8787, Spiel und Multiplayer-Server in einem
+npm start          # http://localhost:8787, game and multiplayer server in one
 ```
 
-Handy im selben WLAN: `http://<IP deines Rechners>:8787` öffnen. Damit klappt auch der Multiplayer sofort.
+Phone on the same Wi-Fi: open `http://<your computer's IP>:8787`. Multiplayer works right away.
 
-| Befehl | Zweck |
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` + `npm run server` | Entwicklung mit Hot Reload (Port 5173, Server auf 8787) |
-| `npm run desktop` | PC-Version als eigenes Fenster (lädt beim ersten Mal Electron) |
-| `npm run package:mac` / `package:win` | fertige App nach `release/` (unsigniert) |
-| `npm test` | zwölf komplette Rennen ohne Grafik als Regressionstest |
-| `docker compose up -d --build` | Server im Container; NGINX-Beispiel in `docs/nginx.conf` |
+| `npm run dev` + `npm run server` | development with hot reload (port 5173, server on 8787) |
+| `npm run desktop` | desktop version in its own window (downloads Electron the first time) |
+| `npm run package:mac` / `package:win` | packaged app in `release/` (unsigned) |
+| `npm test` | twelve complete races without graphics as a regression test |
+| `docker compose up -d --build` | server in a container; NGINX example in `docs/nginx.conf` |
 
-## Öffentlich spielen
+## Hosting
 
-**GitHub Pages (Standard, kein Server nötig).** Jeder Push auf `main` baut das Spiel und veröffentlicht es. Einmalig unter *Settings > Pages* als Quelle „GitHub Actions“ wählen.
+**GitHub Pages (default, no server needed).** Every push to `main` builds and publishes the game. Once, under *Settings > Pages*, choose "GitHub Actions" as the source.
 
-Online-Räume laufen dort per Peer-to-Peer (WebRTC): Der Browser eines Spielers ist Host und rechnet Bots, Items und Platzierung, alle anderen sind direkt mit ihm verbunden. Der öffentliche PeerJS-Vermittler hilft nur beim Verbindungsaufbau. Verlässt der Host das Spiel oder sperrt sein Handy, übernimmt der Nächste das laufende Rennen; wer zurückkommt, bekommt sein Kart wieder. In strengen Mobilfunk- oder Firmennetzen kann die direkte Verbindung scheitern. Mitspieler können technisch die IP-Adresse der anderen sehen.
+Online rooms run peer-to-peer there (WebRTC): one player's browser is the host and computes bots, items and ranking, everyone else connects to it directly. The public PeerJS broker only helps to establish the connection. If the host leaves or locks their phone, the next player takes over the running race; anyone who returns gets their kart back. Direct connections can fail on strict mobile or company networks. Players can technically see each other's IP address.
 
-**Eigener Server.** Mit `npm start`, Docker oder dem Render-Blueprint `render.yaml` übernimmt ein Node-Server die Host-Rolle. Das ist robuster und hängt von keinem Mitspieler ab.
+**Your own server.** With `npm start`, Docker or the Render blueprint `render.yaml`, a Node server hosts the rooms. That is more robust and does not depend on any player.
 
-## Steuerung
+## Controls
 
-| | Touch | Tastatur | Gamepad |
+| | Touch | Keyboard | Gamepad |
 | --- | --- | --- | --- |
-| Lenken | Daumen auflegen und ziehen | A/D, Pfeile | linker Stick |
-| Drift (halten), Trick (in der Luft) | DRIFT | Leertaste | RB, RT, A |
-| Item | Item-Knopf | E, Umschalt | X |
-| Ulti | Porträt | Q, F | Y |
-| Karte wählen | antippen | 1, 2, 3 | – |
-| Bremsen | kleiner Knopf links | S, Pfeil runter | LT, B |
+| Steer | put a thumb down and slide | A/D, arrows | left stick |
+| Drift (hold), trick (in the air) | DRIFT | Space | RB, RT, A |
+| Item | item button | E, Shift | X |
+| Ultimate | portrait | Q, F | Y |
+| Pick a card | tap | 1, 2, 3 | – |
+| Brake | small button on the left | S, down arrow | LT, B |
 
-Gas gibt das Kart selbst. Raketenstart: Drift kurz vor „LOS“ drücken und halten. In den Optionen lässt sich der Drift auf „Automatisch“ stellen, dann reicht ein Daumen.
+The kart accelerates by itself. Rocket start: press and hold drift just before "GO". Set drifting to "Automatic" in the options to play with one thumb. The steering assist keeps the kart on the road and fits a drift to the corner; steering makes it tighter or wider.
 
-## Spielidee
+## The game
 
-- **8 eigene Figuren** nach Genre-Klischees (Auserwählter, Teilzeit-Magical-Girl, Mecha mit Trennungsangst, Isekai-Trucker …), jede mit eigenem Kart, Werten und Ulti.
-- **Level-ups im Rennen:** Aura-Kugeln, Drifts, Tricks, Treffer und Überholmanöver geben XP. Bei jedem Aufstieg wählst du eine von drei Karten (15 Perks in drei Seltenheiten).
-- **Dauerhaft:** Figurenstufen, Fähigkeitspunkte, Talismane, Münzen, Ränge von E bis Endgegner.
-- **4 Strecken, 8 Items, Turnier-Arc** mit festen Rivalen und Punktewertung.
-- **Bots füllen immer auf acht Karts auf,** auch online. Geht jemand, übernimmt ein Bot sein Kart.
+- **8 original drivers**, each a parody of a shonen trope (power-up hero, hero student with a useless power, final boss in form 3 of 37, very visible ninja, treasure pirate, secret old master, monster hunter, grandmaster of posing), each with their own kart, stats and ultimate.
 
-## Aufbau
+![All drivers](docs/drivers.webp)
+
+- **Level-ups during the race:** aura orbs, drifts, tricks, hits and overtakes give XP. Each level lets you pick one of three cards (15 perks in three rarities).
+- **Permanent progress:** driver levels, skill points, talismans, coins, ranks from E to Final Boss.
+- **4 tracks, 8 items, a tournament arc** with fixed rivals and points.
+- **Bots always fill up to eight karts,** online too. If someone leaves, a bot takes over their kart.
+
+## Structure
 
 ```
-src/shared/   Physik, Strecken, Bots, Host-Logik (läuft im Browser UND auf dem Server)
-src/client/   Rendering (Three.js), HUD, Menüs, Audio, Eingabe, Netzwerk
-server/       Node-Server: Webseite + WebSocket-Räume
-desktop/      Electron-Hülle
-blender/      Python-Skripte, die alle Modelle in Blender erzeugen
-art/          .blend-Quellen und GLB-Exporte
-tools/        Modell-Packer, Musik- und Sound-Synthese
-dev/          Betrachter für Modelle und Strecken (unter npm run dev: /dev/viewer.html, /dev/world.html?t=0&at=5)
+src/shared/   physics, tracks, bots, host logic (runs in the browser AND on the server)
+src/client/   rendering (Three.js), HUD, menus, audio, input, networking
+server/       Node server: website + WebSocket rooms
+desktop/      Electron shell
+blender/      Python scripts that build every model in Blender
+art/          .blend sources and GLB exports
+tools/        model packer, music and sound synthesis
+dev/          viewers for models and tracks (with npm run dev: /dev/viewer.html, /dev/world.html?t=0&at=5)
 ```
 
-**Netzwerk:** Jeder Client simuliert sein eigenes Kart, deshalb fühlt sich Lenken ohne Verzögerung an. Der Host entscheidet über Bots, Items, Treffer und Platzierung. Alle Nachrichten sind absolute Zustände und dürfen verloren gehen. Das ist für Spiele unter Freunden gedacht: Die eigene Position wird nur grob geprüft, einen Cheat-Schutz für Ranglisten gibt es nicht.
+**Networking:** each client simulates its own kart, so steering has no delay. The host decides bots, items, hits and ranking. All messages are absolute states and may get lost. This is meant for games among friends: positions are only roughly checked, and there is no cheat protection for leaderboards.
 
-**Modelle ändern:** `pip install bpy cairocffi numpy scipy pillow fonttools brotli`, dann `npm run models`. Einzelne Figur: `python3 blender/racers.py kenta && python3 tools/pack.py`. Die `.blend`-Dateien lassen sich auch direkt in Blender öffnen; nach dem Export als GLB nach `art/glb/` genügt `python3 tools/pack.py`. Die Schriftzüge in `blender/textures.py` brauchen die Schrift „Noto Sans CJK JP Black“.
+**Changing models:** `pip install bpy cairocffi numpy scipy pillow fonttools brotli`, then `npm run models`. A single driver: `python3 blender/racers.py kenta && python3 tools/pack.py`. The `.blend` files open directly in Blender; after exporting a GLB to `art/glb/`, run `python3 tools/pack.py`. The lettering in `blender/textures.py` needs the font "Noto Sans CJK JP Black".
 
-**Musik ändern:** `npm run audio` (numpy, scipy, ffmpeg).
+**Changing music:** `npm run audio` (numpy, scipy, ffmpeg).
 
-**Neue Strecke:** Eintrag in `src/shared/tracks.ts` (Kontrollpunkte, Rampen, Items) und ein Farbschema in `src/client/gfx/themes.ts`; die Landschaft entsteht daraus automatisch. Deko steht in `world.ts` unter `decorate()`.
+**Texts:** `T('English', 'Deutsch')` from `src/shared/lang.ts`.
 
-## Rechtliches
+**New track:** add an entry in `src/shared/tracks.ts` (control points, ramps, items) and a colour scheme in `src/client/gfx/themes.ts`; the landscape is generated from them. Decoration lives in `world.ts` under `decorate()`.
 
-Figuren, Modelle, Texturen, Musik und Sounds sind für dieses Projekt erstellt worden und parodieren nur Genre-Klischees, keine bestimmten Serien. Schriften: Dela Gothic One und M PLUS Rounded 1c (SIL Open Font License, siehe `src/client/fonts`). Bibliotheken: Three.js und ws (MIT).
+## Legal
+
+Drivers, models, textures, music and sounds were made for this project and parody genre tropes, not specific series. Fonts: Dela Gothic One and M PLUS Rounded 1c (SIL Open Font License, see `src/client/fonts`). Libraries: Three.js, ws and PeerJS (MIT).

@@ -61,7 +61,7 @@ def text(c, s, x, y, size, col, font='DelaLatin', align=.5, stroke=None, sw=0, s
 JP = 'Noto Sans CJK JP Black'
 def signs():
     W, H = 512, 256; s, c = surf(1024, 1280)
-    A = [('#ff2e63','#ffe94a','RAMEN','ラーメン 24時間','Suppe. Immer. Überall.'), ('#101a4a','#4af0ff','FILLER-TV','今日も何も起きない','Heute: Es passiert nichts'), ('#e8231a','#ffffff','SENPAI COLA','先輩コーラ','Er hat dich bemerkt!'), ('#14b8a6','#fff7c2','HAARGEL ULTRA','超ヘアジェル','Hält 900 Folgen'), ('#3b1d8f','#ffb7f5','ISEKAI REISEN','異世界旅行','Nur Hinfahrt'), ('#ffd21f','#1d1d28','PLOT ARMOR','主人公保険','Die Versicherung für Hauptfiguren'), ('#0f8f4f','#fff2d0','OMAS NUDELN','うめこの麺','Seit dem Dämonenkrieg'), ('#1d2233','#ff9a2e','MECHA-TÜV','巨大ロボ車検','Auch für Kanzelrost'), ('#ff7ac2','#ffffff','GLITZER+','変身はお早めに','Verwandlung in unter 3 Minuten'), ('#23232b','#c8ff3e','SCHREI-KURS','必殺技教室','Attacken richtig brüllen')]
+    A = [('#ff2e63','#ffe94a','RAMEN','ラーメン 24時間','Soup. Always. Everywhere.'), ('#101a4a','#4af0ff','FILLER TV','今日も何も起きない','Today: nothing happens'), ('#e8231a','#ffffff','SENPAI COLA','先輩コーラ','He noticed you!'), ('#14b8a6','#fff7c2','ULTRA HAIR GEL','超ヘアジェル','Holds for 900 episodes'), ('#3b1d8f','#ffb7f5','ISEKAI TRAVEL','異世界旅行','One-way only'), ('#ffd21f','#1d1d28','PLOT ARMOR','主人公保険','Insurance for main characters'), ('#0f8f4f','#fff2d0',"GRANNY'S NOODLES",'うめこの麺','Since the demon war'), ('#1d2233','#ff9a2e','FINAL FORMS','最終形態','37 to choose from'), ('#ff7ac2','#ffffff','HERO SCHOOL','ヒーロー募集中','Useless powers welcome'), ('#23232b','#c8ff3e','SCREAM CLASS','必殺技教室','Yell attacks properly')]
     for i, (bg, fg, t, j, sub) in enumerate(A):
         c.save(); c.translate((i%2)*W, (i//2)*H); c.rectangle(0,0,W,H); c.clip(); c.set_source_rgba(*rgb(bg)); c.paint()
         c.set_source_rgba(*rgb(fg,.12))
@@ -103,7 +103,7 @@ def fx():
     img(s).save(f'{OUT}/fx.webp', quality=90, exact=True, method=6)
 def shouts():
     """Manga-Lautmalerei 2x5 a 512x204"""
-    W, H = 512, 200; T = [('ドン!','#ffffff','#e8231a'),('KRACH!','#ffe94a','#1d1030'),('WUMMS!','#ff5a36','#1d1030'),('ズキュン','#ff8fd0','#5a0f4a'),('BAKA!','#ffffff','#2f6bff'),('ゴゴゴゴ','#c77dff','#1d1030'),('NICE!','#8dffb0','#0b3a2a'),('PERFEKT!','#ffe94a','#c4218a'),('BLOCK!','#8fe9ff','#0b2a5a'),('ガーン','#dfe6ff','#2a3150')]
+    W, H = 512, 200; T = [('ドン!','#ffffff','#e8231a'),('CRASH!','#ffe94a','#1d1030'),('WHAM!','#ff5a36','#1d1030'),('ズキュン','#ff8fd0','#5a0f4a'),('BAKA!','#ffffff','#2f6bff'),('ゴゴゴゴ','#c77dff','#1d1030'),('NICE!','#8dffb0','#0b3a2a'),('PERFECT!','#ffe94a','#c4218a'),('BLOCK!','#8fe9ff','#0b2a5a'),('ガーン','#dfe6ff','#2a3150')]
     s, c = surf(W*2,H*5)
     for i,(t,f,o) in enumerate(T):
         c.save(); c.translate((i%2)*W+W/2,(i//2)*H+H/2); c.rotate(-.07); jp = ord(t[0]) > 1000; fn = JP if jp else 'DelaLatin'

@@ -23,7 +23,9 @@ export interface Kart {
 export type KEv = 'pad' | 'turbo1' | 'turbo2' | 'turbo3' | 'land' | 'jump' | 'trick' | 'wall' | 'respawn' | 'slip' | 'hop' | 'tier' | 'bump' | 'launch';
 
 export const TOP = 31;
-export const TIER = [0.55, 1.35, 2.4];
+export const TIER = [0.5, 1.2, 2.15];
+/** Gierrate im Drift ohne Lenkeinschlag (rad/s) */
+export const DRIFT_BASE = 0.86;
 
 export function spawnKart(track: Track, slot: number): Kart {
   const s = track.L - 7 - slot * 4.2, d = (slot % 2 ? 1 : -1) * 2.6, p = track.pos(s, d);
@@ -44,13 +46,14 @@ export function stepKart(k: Kart, inp: Input, m: Mods, track: Track, dt: number,
   const spin = st[St.Spin] > 0, giant = st[St.Giant] > 0;
   let steer = clamp(inp.steer, -1, 1);
   if (spin || frozen) steer = 0;
-  k.steer = damp(k.steer, steer, 11, dt);
+  // Zurücknehmen und Gegenlenken greifen schneller als Einschlagen: ruhig beim Zielen, wach beim Korrigieren
+  k.steer = damp(k.steer, steer, steer * k.steer < 0 ? 22 : Math.abs(steer) < Math.abs(k.steer) ? 17 : 12, dt);
 
   // --- Drift ---
   const wantDrift = inp.drift && !spin && !frozen;
   if (k.air) {
     if (wantDrift && !k.prevDrift && k.airT > 0.12 && k.trick === 0) { k.trick = 1; k.ev.push('trick'); }
-  } else if (wantDrift && !k.drift && Math.abs(steer) > 0.22 && k.v > 12) {
+  } else if (wantDrift && !k.drift && Math.abs(steer) > 0.18 && k.v > 11) {
     k.drift = Math.sign(steer); k.charge = 0; k.tier = 0; k.hopT = 0.22; k.ev.push('hop');
   }
   if (k.drift && (!wantDrift || k.v < 9 || spin)) {
@@ -59,22 +62,23 @@ export function stepKart(k: Kart, inp: Input, m: Mods, track: Track, dt: number,
   }
   if (k.drift && !k.air) {
     const into = steer * k.drift; // -1..1
-    k.charge += dt * m.drift * (0.75 + 0.45 * Math.max(0, into));
+    k.charge += dt * m.drift * (0.82 + 0.4 * Math.max(0, into));
     const nt = k.charge > TIER[2] ? 3 : k.charge > TIER[1] ? 2 : k.charge > TIER[0] ? 1 : 0;
     if (nt > k.tier) { k.tier = nt; k.ev.push('tier'); }
   }
   k.prevDrift = inp.drift; k.hopT = Math.max(0, k.hopT - dt);
 
   // --- Lenken ---
-  const sp = clamp(k.v / 9, 0, 1), hi = lerp(1.62, 1.28, clamp((k.v - 20) / 20, 0, 1));
+  const sp = clamp(k.v / 9, 0, 1), hi = lerp(1.75, 1.2, clamp((k.v - 16) / 24, 0, 1));
   let rate: number;
-  if (k.drift) { const into = k.steer * k.drift; rate = k.drift * (0.98 + 0.68 * into) * m.grip; }
-  else rate = k.steer * hi * m.grip + inp.assist;
+  if (k.drift) { const into = k.steer * k.drift; // Einschwenken: kurzer Extraschub beim Ansetzen, damit der Drift sofort zupackt
+    rate = k.drift * (DRIFT_BASE + (into > 0 ? 0.84 : 0.62) * into + k.hopT * 2.6) * m.grip + inp.assist; }
+  else rate = k.steer * (0.72 + 0.28 * Math.abs(k.steer)) * hi * m.grip + inp.assist;
   if (k.air) rate *= 0.45;
   if (st[St.Filler] > 0) rate *= 0.85;
   k.yaw = wrapPi(k.yaw - rate * sp * dt);
-  const slipT = k.drift ? k.drift * (0.42 + 0.2 * k.steer * k.drift) : k.steer * 0.1 * sp;
-  k.slip = damp(k.slip, slipT, 8, dt);
+  const slipT = k.drift ? k.drift * (0.4 + 0.24 * k.steer * k.drift) : k.steer * 0.1 * sp;
+  k.slip = damp(k.slip, slipT, k.drift ? 9 : 6.5, dt);
 
   // --- Tempo ---
   let top = TOP * m.top;
@@ -91,10 +95,10 @@ export function stepKart(k: Kart, inp: Input, m: Mods, track: Track, dt: number,
   if (k.v < top && gas) k.v += (k.boost > 0 ? 46 : 17.5 * m.accel * (1.12 - k.v / Math.max(1, top))) * dt;
   if (k.v > top) k.v = damp(k.v, top, spin ? 4 : k.off ? 3.2 : st[St.Slow] > 0 ? 5 : 1.7, dt);
   if (inp.brake) k.v = Math.max(-7, k.v - 36 * dt); else if (!inp.gas) k.v = damp(k.v, 0, 0.8, dt);
-  if (k.drift && k.boost <= 0) k.v -= 1.4 * dt * Math.abs(k.steer);
+  if (k.drift && k.boost <= 0) k.v -= 1.1 * dt * Math.abs(k.steer);
 
   // --- Bewegung ---
-  const out = k.drift ? 1.7 : 0; // leichtes Rausschieben im Drift
+  const out = k.drift ? 1.5 : 0; // leichtes Rausschieben im Drift
   const fx = Math.sin(k.yaw), fz = Math.cos(k.yaw), rx = -fz, rz = fx;
   k.pushD = damp(k.pushD, 0, 5, dt);
   const lat = k.pushD - k.drift * out;
