@@ -41,7 +41,7 @@ const num = (v: unknown, a: number, b: number, d = 0) => (typeof v === 'number' 
 export function cleanMsg(m: any): ClientMsg {
   const b = Array.isArray(m?.b) ? m.b : [];
   return {
-    n: String(m?.n ?? 'Gast').replace(/[^\p{L}\p{N} _.\-!?#]/gu, '').trim().slice(0, 14) || 'Gast', c: num(m?.c, 0, CHARS.length - 1) | 0,
+    n: String(m?.n ?? 'Guest').replace(/[^\p{L}\p{N} _.\-!?#]/gu, '').trim().slice(0, 14) || 'Guest', c: num(m?.c, 0, CHARS.length - 1) | 0,
     b: [0, 1, 2, 3, 4].map(i => num(b[i], 0, 8) | 0) as Build, r: !!m?.r, v: num(m?.v, -1, TRACKS.length - 1, -1) | 0, q: num(m?.q, 0, 1e9) | 0,
     k: Array.isArray(m?.k) && m.k.length === 16 && m.k.every((v: unknown) => typeof v === 'number' && Number.isFinite(v)) ? m.k : null,
     iu: num(m?.iu, 0, 1e6) | 0, uu: num(m?.uu, 0, 1e6) | 0, pk: [num(m?.pk?.[0], 0, 99) | 0, num(m?.pk?.[1], 0, 2) | 0], xa: num(m?.xa, 0, 1e6),
