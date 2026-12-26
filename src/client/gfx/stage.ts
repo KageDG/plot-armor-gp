@@ -55,6 +55,7 @@ export class Stage {
       const s = G.uSun.value.clone().multiplyScalar(500).add(this.cam.position).project(this.cam), dir = new THREE.Vector3(); this.cam.getWorldDirection(dir); f.sunP.value.set(s.x * 0.5 + 0.5, s.y * 0.5 + 0.5, clamp(dir.dot(G.uSun.value) * 1.4 - 0.1, 0, 1)); this.pass(this.fin, null);
     } else { r.setRenderTarget(null); r.render(this.scene, this.cam); }
     // Auflösung automatisch an die Bildrate anpassen
-    if (this.auto && dt > 0 && dt < 0.2) { this.ft = damp(this.ft, dt * 1000, 1.2, dt); this.adj += dt; if (this.adj > 1.6) { this.adj = 0; if (this.ft > 21 && this.scale > 0.55) { this.scale = Math.max(0.55, this.scale - 0.1); this.resize(); this.ft = 17; } else if (this.ft > 27 && this.scale <= 0.56 && ++this.slow === 4) markSlow(); else if (this.ft < 14 && this.scale < 1 && this.ft > 0) { this.scale = Math.min(1, this.scale + 0.05); this.resize(); } } }
+    // Nur mit Fokus messen: Hintergrundfenster drosselt der Browser, das sagt nichts über das Gerät
+    if (this.auto && document.hasFocus() && dt > 0 && dt < 0.2) { this.ft = damp(this.ft, dt * 1000, 1.2, dt); this.adj += dt; if (this.adj > 1.6) { this.adj = 0; if (this.ft > 21 && this.scale > 0.55) { this.scale = Math.max(0.55, this.scale - 0.1); this.resize(); this.ft = 17; } else if (this.ft > 27 && this.scale <= 0.56 && ++this.slow === 4) markSlow(); else if (this.ft < 14 && this.scale < 1 && this.ft > 0) { this.scale = Math.min(1, this.scale + 0.05); this.resize(); } } }
   }
 }
