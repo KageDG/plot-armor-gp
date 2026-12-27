@@ -29,9 +29,10 @@ npx serve site                         # look at the result
 ```
 
 - Kontur, Ferngeist, Beistand and Posedrift are plain HTML and JavaScript. Edit the files, no build step needed.
-- Past Bedtime is plain JavaScript, too. Every model, texture and light map comes out of Blender scripts, see `games/past-bedtime/README.md`.
 - A game with a `package.json` is built with `npm run build:pages` (or `build`), and its `dist` folder is published.
 - `launcher/games.js` lists the games. To add one, create `games/<id>/`, add an entry there, put two pictures into `launcher/art/` (`<id>.png` with 225 x 175 pixels and `<id>-label.png` with 80 x 80) and a drawing into `SCENES` in `launcher/crayon.js`.
+
+Past Bedtime is plain JavaScript, too. Every model, texture and light map comes out of Blender scripts, see `games/past-bedtime/README.md`.
 
 Every push to `main` builds and publishes the site through GitHub Actions. *Settings > Pages > Source* has to be set to "GitHub Actions".
 
