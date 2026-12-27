@@ -1,6 +1,6 @@
 # Kage Arcade
 
-Eight browser games and a small launcher to start them.
+Nine browser games and a small launcher to start them.
 
 **Play:** https://kagedg.github.io/plot-armor-gp/
 
@@ -16,6 +16,7 @@ The launcher has two looks, switchable at the top right (or with `T`): **Retro**
 | [Ferngeist](https://kagedg.github.io/plot-armor-gp/ferngeist/) | Tactical pixel-art RPG | `games/ferngeist` |
 | [Beistand](https://kagedg.github.io/plot-armor-gp/beistand/) | Voxel roguelike where the body is the board | `games/beistand` |
 | [Posedrift](https://kagedg.github.io/plot-armor-gp/posedrift/) | Kart racer with mid-air poses | `games/posedrift` |
+| [Falter](https://kagedg.github.io/plot-armor-gp/falter/) | One-button roguelike: a moth, its thread and a talking black hole | `games/falter` |
 
 \* These folders hold the finished web build for now, not yet the original source code.
 
@@ -27,7 +28,8 @@ node scripts/build-site.mjs kontur     # rebuilds one game and the launcher
 npx serve site                         # look at the result
 ```
 
-- Kontur, Ferngeist, Beistand and Posedrift are plain HTML and JavaScript. Edit the files, no build step needed.
+- Kontur, Ferngeist, Beistand, Posedrift and Falter are plain HTML and JavaScript. Edit the files, no build step needed.
+- Falter's creatures are formulas in `games/falter/tools/creatures.mjs`; `node games/falter/tools/bake.mjs` renders them into `art/`. `node games/falter/tools/bot.mjs 20` lets a bot play 20 flights without a screen, for balancing.
 - A game with a `package.json` is built with `npm run build:pages` (or `build`), and its `dist` folder is published.
 - `launcher/games.js` lists the games. To add one, create `games/<id>/`, add an entry there, put two pictures into `launcher/art/` (`<id>.png` with 225 x 175 pixels and `<id>-label.png` with 80 x 80) and a drawing into `SCENES` in `launcher/crayon.js`.
 

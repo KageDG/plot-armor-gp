@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{display:block}@font-face{font-family:Fell;src:url(../fonts/fell.woff2)}@font-face{font-family:Hanken;src:url(../fonts/hanken.woff2)}</style><canvas id=c></canvas><script type=module>
+// Developer page: step the game by hand and look at single frames.
+import { Run } from '../js/sim.js'; import { Renderer } from '../js/render.js'; import { brain, choose } from './bot.mjs'; import { rng } from '../js/util.js'; import * as content from '../js/content.js';
+const img = async u => createImageBitmap(await (await fetch(u)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); await Promise.all(['Fell', 'Hanken'].map(f => document.fonts.load('20px ' + f)));
+const lab = window.lab = { content }; const R = lab.R = new Renderer(document.getElementById('c'), { c: await img('../art/atlas-c.webp'), n: await img('../art/atlas-n.webp') });
+lab.start = (w, h, o) => { R.resize(w, h, o.dpr || 1); const run = lab.run = new Run({ vw: R.vw, vh: R.vh, seed: 7, species: 'luna', ...o }); lab.r = rng(3); if (o.god) run.m.hp = run.m.max = 5000; if (o.gifts) for (const [k, v] of Object.entries(o.gifts)) for (let i = 0; i < v; i++) run.give(k); R.setMoth({ species: run.sp.id, g: run.g, seed: run.seed }); };
+lab.skip = (sec, draw = 0) => { const run = lab.run; for (let i = 0; i < sec * 60; i++) { if (run.choice) { choose(run, lab.r); R.setMoth({ species: run.sp.id, g: run.g, seed: run.seed }); } const h = brain(run); if (h && !run.hold) run.press = true; run.hold = h; run.step(1 / 60); const last = i >= sec * 60 - draw; if (last) { R.setBiome(run.biome); if (run.ev.some(e => e.t === 'windows')) R.drawIcons(run.windows.map(s => s.win), 0); R.events(run); R.frame(run, 1 / 60); } else if (run.ev.some(e => e.t === 'windows')) R.drawIcons(run.windows.map(s => s.win), 0); run.ev.length = 0; if (lab.until && lab.until(run)) { lab.until = null; return i; } } };
+lab.warm = n => { for (let i = 0; i < n; i++) lab.skip(1 / 60, 1); };
+lab.ready = 1;
+</script>

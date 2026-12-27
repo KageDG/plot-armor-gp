@@ -25,4 +25,7 @@ export const GAMES = [
   { id: 'posedrift', title: 'Posedrift', kind: 'Kart racer', hold: 'Any way', keys: 'Arrows, Space, X, C', fx: .74, c: '#8b3df0', c2: '#17c3b2',
     retro: 'A kart race for people who would rather look good than win. Strike poses in mid-air, then let your phantom stop the race.',
     kid: 'When the car is flying you have to do a cool pose. If you do not finish the pose you fall on your face.' },
+  { id: 'falter', title: 'Falter', kind: 'One-button roguelike', hold: 'Upright', keys: 'Space or mouse', fx: .68, c: '#7fd88a', c2: '#ffb45e',
+    retro: 'You are a moth. Hold to swing around a sun, let go to fly, and let your thread cut whatever is in the way. The black hole below you would like a word.',
+    kid: 'It is a moth and he has a string and the string is VERY sharp. The big black thing can talk but it only wants to eat.' },
 ];

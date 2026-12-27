@@ -1,0 +1,62 @@
+// What lives between the lights, and what it wants from you.
+import { TAU, hyp, sin, cos, atan2, abs, min, max, clamp, lerp, damp, wrap, sgn } from './util.js';
+import { FOES } from './content.js';
+export const COST = { mite: 2.6, burr: 1.2, spinner: 3, bat: 2.8, jelly: 2.4, eel: 5, puffer: 2.8, lure: 2.4, wasp: 3, bulbs: 4, lighter: 4.6, beetle: 3.6, origami: 4, blot: 4, glasslens: 4.6, pinfall: 2.6 };
+
+export function spawnFoe(R, type, x, y, elite, o = {}) {
+  const D = FOES[type], i = R.idx, hp = D.hp * (1 + i * .15 + i * i * .011) * (R.night >= 1 ? 1.15 : 1) * (elite ? 3.4 : 1) * (o.mini ? .45 : 1);
+  const f = { type, x, y, vx: 0, vy: 0, hp, max: hp, r: D.r * (elite ? 1.4 : 1) * (o.mini ? .66 : 1), t: R.fx() * 3, st: 0, sT: 0, cd: 0, seed: R.fx(), ang: R.fx() * TAU, elite, flash: 0, x0: x, y0: y, ...o };
+  if (type === 'eel') { const n = elite ? 13 : 9; f.segs = []; for (let k = 0; k < n; k++) f.segs.push({ x: x + k * .1, y: y + k * .42, hp: hp, cd: 0 }); f.ang = -Math.PI / 2; }
+  if (type === 'spinner') f.sT = 1; R.foes.push(f); return f;
+}
+export function placeGroup(R, type, s, elite) {
+  const r = R.rand, a = r() * TAU, hw = R.hw, cx = x => clamp(x, -hw + .4, hw - .4);
+  if (type === 'mite') { const n = 5 + r.i(3) + min(3, R.idx >> 2), x = cx(s.x + r.r(-2.5, 2.5)), y = s.y + r.r(.6, 2.4); for (let i = 0; i < n; i++) spawnFoe(R, 'mite', x + r.r(-.8, .8), y + r.r(-.8, .8), elite && i === 0); }
+  else if (type === 'burr') { const n = r.chance(.35) ? 3 : r.chance(.5) ? 2 : 1, d = r.r(1.5, 2.3); for (let i = 0; i < n; i++) spawnFoe(R, 'burr', cx(s.x + cos(a + i * TAU / n) * d), s.y + sin(a + i * TAU / n) * d, elite && i === 0); }
+  else if (type === 'spinner') spawnFoe(R, type, cx(s.x + 1.1), s.y + .3, elite, { home: s });
+  else if (type === 'lure') { const x = cx(clamp(s.x + (s.x > 0 ? -1 : 1) * r.r(2.6, 3.6), -hw + 1.8, hw - 1.8)), f = spawnFoe(R, type, x, s.y + 1.2, elite); f.star = R.addStar(x, s.y + 1.2, { kind: 'sun', r: .44, lure: f }); }
+  else if (type === 'bulbs') { const w = r.r(1.4, 2), b = r.r(-.5, .5), y = s.y + 1.4, x = cx(s.x), p = spawnFoe(R, type, cx(x - cos(b) * w), y - sin(b) * w, elite), q = spawnFoe(R, type, cx(x + cos(b) * w), y + sin(b) * w, elite); p.mate = q; q.mate = p; p.lead = 1; }
+  else if (type === 'origami') { const n = 5, side = r.chance(.5) ? 1 : -1, y = s.y + 2; for (let i = 0; i < n; i++) spawnFoe(R, type, side * (hw + .8 + i * .55), y + i * .3, elite && !i, { side, k: i, free: 1 }); }
+  else if (type === 'pinfall') { const n = 3 + r.i(3); for (let i = 0; i < n; i++) dropPin(R, cx(s.x + r.r(-3, 3)), s.y + r.r(-1, 2.5), .5 + i * .35, 1); }
+  else spawnFoe(R, type, cx(s.x + cos(a) * r.r(1.4, 2.6)), s.y + abs(sin(a)) * 1.6 + .5, elite);
+}
+export function dropPin(R, x, y, wait = 0, lazy) { R.foes.push({ type: 'pin', x, y, vx: 0, vy: 0, hp: 1e9, max: 1e9, r: .3, t: 0, wait, lazy, st: 0, sT: 0, cd: 9e9, seed: R.fx(), ang: R.fx.r(-.25, .25), free: 1, soft: 1, flash: 0 }); }
+
+const steer = (f, x, y, k, dt) => { const q = damp(k, dt); f.vx += (x - f.vx) * q; f.vy += (y - f.vy) * q; };
+const ring = (R, f, n, v, a0 = 0, o) => { for (let i = 0; i < n; i++) R.shot(f.x, f.y, a0 + i / n * TAU, v, { by: f.type, ...o }); };
+
+const AI = {
+  mite(R, f, dt) { const m = R.m, d = hyp(m.x - f.x, m.y - f.y), a = atan2(m.y - f.y, m.x - f.x) + sin(f.t * 2.6 + f.seed * 40) * 1.1, v = d < 7 ? 1.6 + f.seed * .8 + R.idx * .06 : .5; steer(f, cos(a) * v, sin(a) * v, 2.6, dt); f.ang = atan2(f.vy, f.vx); },
+  burr(R, f, dt) { f.ang += dt * (.4 + f.seed * .5); steer(f, sin(f.t + f.seed * 9) * .25, cos(f.t * .8) * .2, 2, dt); },
+  spinner(R, f, dt) { // walks between lights and leaves a web
+    f.sT -= dt; const s = f.goal; if (s && !s.dead) { const d = hyp(s.x - f.x, s.y - f.y); if (d > .9) { const v = 2.6; steer(f, (s.x - f.x) / d * v, (s.y - f.y) / d * v, 5, dt); f.ang = atan2(f.vy, f.vx); } else { if (f.home && !f.home.dead && f.home !== s && R.webs.length < 9) R.webs.push({ a: f.home, b: s, t: 0 }); f.home = s; f.goal = null; f.sT = 1.6; } } else { steer(f, 0, 0, 4, dt); if (f.sT <= 0) { const l = R.stars.filter(q => q !== f.home && !q.dead && !q.win && !q.lure && hyp(q.x - f.x, q.y - f.y) < 5.4 && !R.webs.some(w => w.a === q && w.b === f.home || w.b === q && w.a === f.home)); f.goal = l.length ? R.fx.pick(l) : null; f.sT = 1; } }
+    f.sh = (f.sh ?? 2.5) - dt; if (f.sh <= 0 && hyp(R.m.x - f.x, R.m.y - f.y) < 6) { f.sh = f.elite ? 1.7 : 3; const a = atan2(R.m.y - f.y, R.m.x - f.x); for (const o of f.elite ? [-.35, 0, .35] : [0]) R.shot(f.x, f.y, a + o, 3.6, { by: 'spinner' }); }
+  },
+  bat(R, f, dt) {
+    const m = R.m, cy = R.cam.y + R.vh * .3; f.sT += dt; if (f.st === 0) { steer(f, clamp((m.x - f.x) * 1.4, -4, 4) + sin(f.t * 3) * 1.5, clamp((cy - f.y) * 2, -7, 9), 3, dt); f.ang = -Math.PI / 2; if (f.sT > 1.5 && abs(f.y - cy) < 2.5) { f.st = 1; f.sT = 0; f.aim = atan2(m.y + m.vy * .25 - f.y, m.x + m.vx * .25 - f.x); R.emit('sonar', { x: f.x, y: f.y, a: f.aim }); } }
+    else if (f.st === 1) { steer(f, 0, .4, 6, dt); f.ang = f.aim; if (f.sT > .78) { f.st = 2; f.sT = 0; R.emit('dive', { x: f.x, y: f.y }); } } else { f.vx = cos(f.aim) * 13; f.vy = sin(f.aim) * 13; f.ang = f.aim; if (f.sT > .85) { f.st = 0; f.sT = -.4; } }
+  },
+  jelly(R, f, dt) { const p = max(0, sin(f.t * 1.7)); steer(f, sin(f.t * .4 + f.seed * 9) * .8, p * p * 1.7 - .25 + clamp((R.m.y - f.y) * .05, -.4, .4), 3, dt); f.ang = f.vx * -.2; },
+  eel(R, f, dt) {
+    const h = f.segs[0], m = R.m, want = atan2(m.y - h.y, m.x - h.x) + sin(f.t * 1.5 + f.seed * 9) * .95, d = wrap(want - f.ang); f.ang += clamp(d, -2 * dt, 2 * dt); const v = 3.3 + (f.split ? .8 : 0); h.x += cos(f.ang) * v * dt; h.y += sin(f.ang) * v * dt; if (abs(h.x) > R.hw) { h.x = clamp(h.x, -R.hw, R.hw); f.ang = Math.PI - f.ang; }
+    for (let i = 1; i < f.segs.length; i++) { const a = f.segs[i - 1], b = f.segs[i], l = hyp(b.x - a.x, b.y - a.y) || 1, L = f.r * 1.25; b.x = a.x + (b.x - a.x) / l * L; b.y = a.y + (b.y - a.y) / l * L; } f.x = h.x; f.y = h.y; f.vx = f.vy = 0;
+  },
+  puffer(R, f, dt) { const m = R.m, d = hyp(m.x - f.x, m.y - f.y); f.sT += dt; steer(f, f.st ? 0 : (m.x - f.x) / d * .9, f.st ? 0 : (m.y - f.y) / d * .9 + sin(f.t * 2) * .3, 2, dt); f.ang = atan2(m.y - f.y, m.x - f.x); if (f.st === 0 && d < 3.6 && f.sT > 1.6) { f.st = 1; f.sT = 0; R.emit('inhale', { x: f.x, y: f.y }); } if (f.st === 1) { f.puff = min(1, f.sT / .8); if (f.sT > .95) { ring(R, f, f.elite ? 16 : 10, 4.2, f.seed * 6, { k: 'spine' }); f.st = 0; f.sT = 0; R.emit('spit2', { x: f.x, y: f.y }); } } else f.puff = max(0, (f.puff || 0) - dt * 3); },
+  lure(R, f, dt) { const m = R.m, s = f.star; if (!s || s.dead) { f.star = null; f.open = 1; const a = atan2(m.y - f.y, m.x - f.x); steer(f, cos(a) * 3, sin(a) * 3, 1.5, dt); f.ang = a; return; } f.vx = f.vy = 0; f.x = s.x; f.y = s.y - .15; const d = hyp(m.x - f.x, m.y - f.y); f.open = lerp(f.open || 0, m.latch === s ? 1 : d < 2.4 ? .35 : 0, damp(6, dt)); f.ang = atan2(m.y - f.y, m.x - f.x); if (s.bite > 0) {} if (m.latch === s) { f.bt2 = (f.bt2 || 0) + dt; if (f.bt2 > .75) { f.bt2 = 0; R.emit('bite', { x: f.x, y: f.y }); R.release(true); R.hit(1, 'lure'); s.dead = true; } } else f.bt2 = 0; },
+  wasp(R, f, dt) { const m = R.m, dx = m.x - f.x, dy = m.y - f.y, d = hyp(dx, dy) || 1, k = d > 4.6 ? 1 : d < 3.4 ? -1 : 0, s = f.seed > .5 ? 1 : -1; steer(f, (dx / d * k - dy / d * s * .9) * 2.7, (dy / d * k + dx / d * s * .9) * 2.7 + .4, 2.5, dt); f.ang = atan2(dy, dx); f.sT += dt; const T = f.elite ? 1.7 : 2.7; if (f.st < 3 ? f.sT > .17 && f.st > 0 : 0) { R.shot(f.x + cos(f.ang) * .4, f.y + sin(f.ang) * .4, f.aim, 6, { k: 'sting', by: 'wasp' }); f.st++; f.sT = 0; } if (f.st >= 3 && f.sT > T) f.st = 0; if (f.st === 0 && f.sT > .6 && d < 8) { f.aim = f.ang; f.st = 1; f.sT = -.35; R.emit('ready', { x: f.x, y: f.y }); } },
+  bulbs(R, f, dt) { const q = f.mate; steer(f, sin(f.t * .9 + f.seed * 3) * .5, cos(f.t * .7 + f.seed * 3) * .5, 2, dt); f.ang = sin(f.t) * .3; if (!q || q.dead) { f.mate = null; const a = atan2(R.m.y - f.y, R.m.x - f.x); steer(f, cos(a) * 1.8, sin(a) * 1.8, 2, dt); return; } if (f.lead) { const c = f.t % 3.4; f.arc = c > 1.1 ? 1 : c > .5 ? .25 : 0; q.arc = f.arc; if (f.arc === 1 && !(f.frozen > 0 || q.frozen > 0 || f.stun > 0 || q.stun > 0) && R.mode !== 'dying') { const m = R.m, dx = q.x - f.x, dy = q.y - f.y, l = dx * dx + dy * dy, k = clamp(((m.x - f.x) * dx + (m.y - f.y) * dy) / l); if (hyp(m.x - f.x - dx * k, m.y - f.y - dy * k) < .22 && m.lunge <= 0) R.hit(1, 'bulbs'); } } },
+  lighter(R, f, dt) { const m = R.m; steer(f, clamp((m.x - f.x) * .25, -.7, .7), sin(f.t) * .4 + .25, 1.5, dt); f.sT += dt; f.ang = sin(f.t * 1.3) * .12; f.glow = f.st ? 1 : clamp((f.sT - 1.6) / 1.2); if (f.st === 0 && f.sT > 2.8) { f.st = 1; f.sT = 0; f.n = 0; f.kind = R.fx.i(3); } if (f.st === 1 && f.sT > .11) { f.sT = 0; const n = f.n++, big = f.elite; if (f.kind === 0) { for (let i = 0; i < 3; i++) R.shot(f.x, f.y, n * .27 + i * TAU / 3, 3, { by: 'lighter' }); if (n > (big ? 20 : 13)) f.st = 0; } else if (f.kind === 1) { if (n % 4 === 0) ring(R, f, big ? 16 : 11, 2.8, n * .3); if (n > (big ? 13 : 9)) f.st = 0; } else { const a = atan2(m.y - f.y, m.x - f.x); if (n % 3 === 0) for (let i = -2; i <= 2; i++) R.shot(f.x, f.y, a + i * .22, 3.6, { by: 'lighter' }); if (n > 9) f.st = 0; } } },
+  beetle(R, f, dt) { const m = R.m, a = atan2(m.y - f.y, m.x - f.x); f.sT += dt; if (f.st === 0) { f.ang += clamp(wrap(a - f.ang), -2.4 * dt, 2.4 * dt); steer(f, cos(f.ang) * 1.1, sin(f.ang) * 1.1, 2, dt); if (f.sT > 2.2 && hyp(m.x - f.x, m.y - f.y) < 5.5) { f.st = 1; f.sT = 0; R.emit('ready', { x: f.x, y: f.y }); } } else if (f.st === 1) { steer(f, -cos(f.ang) * .8, -sin(f.ang) * .8, 6, dt); if (f.sT > .5) { f.st = 2; f.sT = 0; } } else { f.vx = cos(f.ang) * 9; f.vy = sin(f.ang) * 9; if (f.sT > .5) { f.st = 0; f.sT = 0; } } },
+  origami(R, f, dt) { const s = -f.side, k = f.t * .9 - f.k * .12; f.vx = s * 3.7; f.vy = cos(k * 2.3) * 3.2 + .8; f.ang = atan2(f.vy, f.vx); if (f.x * s > R.hw + 1.2) { f.side = -f.side; f.y += R.fx.r(-1, 1.5); f.turns = (f.turns || 0) + 1; if (f.turns > 3) f.dead = true; } f.sh = (f.sh ?? 1 + f.k * .2) - dt; if (f.sh <= 0 && abs(f.x) < R.hw) { f.sh = 2.6; if (f.k % 2 === 0) R.shot(f.x, f.y, atan2(R.m.y - f.y, R.m.x - f.x), 3.4, { k: 'orb', by: 'origami' }); } },
+  blot(R, f, dt) { const m = R.m, a = atan2(m.y - f.y, m.x - f.x), v = 1.5 + (f.gen || 0) * .55; steer(f, cos(a + sin(f.t * 1.2) * .5) * v, sin(a + sin(f.t * 1.2) * .5) * v, 1.6, dt); f.iz = (f.iz || 0) - dt; if (f.iz <= 0 && !f.gen) { f.iz = .9; R.zones.push({ k: 'ink', x: f.x, y: f.y, r: .55, t: 4, T: 4 }); } },
+  glasslens(R, f, dt) { const m = R.m, d = hyp(m.x - f.x, m.y - f.y) || 1; steer(f, (m.x - f.x) / d * (d > 3.5 ? 1.3 : -.4), (m.y + 2.5 - f.y) * .5, 1.5, dt); f.ang = sin(f.t * .8) * .3; f.sT += dt; f.sx = f.sx ?? f.x; f.sy = f.sy ?? f.y; const c = f.sT % 5; f.beam = c > 1 && c < 4.2 ? min(1, (c - 1) * 2) : 0; const k = damp(1.25, dt); f.sx = lerp(f.sx, m.x, k); f.sy = lerp(f.sy, m.y, k); if (!f.beam) { f.heat = 0; return; } if (hyp(f.sx - m.x, f.sy - m.y) < .55) { f.heat = (f.heat || 0) + dt; if (f.heat > .3) { f.heat = 0; R.hit(1, 'glasslens'); } } else f.heat = max(0, (f.heat || 0) - dt); },
+  pin(R, f, dt) { if (f.lazy) { if (R.m.y < f.y - 5) { f.t = 0; return; } f.lazy = 0; f.t = 0; } if (f.wait > 0) { f.wait -= dt; f.t = 0; return; } if (f.st === 0 && f.t > .85) { f.st = 1; f.t = 0; f.soft = 0; R.emit('pin', { x: f.x, y: f.y }); R.cam.shake = max(R.cam.shake, .28); if (hyp(R.m.x - f.x, R.m.y - f.y) < .55) R.hit(1, 'pin'); } if (f.st === 1) { f.r = .16; if (f.t > .25) f.soft = 1; if (f.t > 1.8) f.dead = true; } },
+};
+export const think = (R, f, dt) => AI[f.type]?.(R, f, dt);
+export function onDeath(R, f, src) {
+  if (f.type === 'burr') ring(R, f, f.elite ? 12 : 7, 4.2, f.ang, { k: 'spine', life: 1.7, wait: .22 });
+  else if (f.type === 'jelly' && !f.mini) for (const s of [-1, 1]) spawnFoe(R, 'jelly', f.x + s * .4, f.y, false, { mini: 1, kx: s * 3, ky: 1 });
+  else if (f.type === 'blot' && (f.gen || 0) < 2) for (const s of [-1, 1]) { const b = spawnFoe(R, 'blot', f.x + s * .3, f.y, false, { gen: (f.gen || 0) + 1, kx: s * 5, ky: R.fx.r(-2, 3), mini: 1 }); b.hp = b.max = f.max * .4; b.r = f.r * .72; }
+  else if (f.type === 'lure' && f.star) f.star.dead = true;
+  else if (f.type === 'lighter') R.addStar(f.x, f.y, { kind: 'dwarf', born: 0 });
+}
