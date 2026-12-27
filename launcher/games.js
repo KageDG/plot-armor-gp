@@ -25,4 +25,7 @@ export const GAMES = [
   { id: 'posedrift', title: 'Posedrift', kind: 'Kart racer', hold: 'Any way', keys: 'Arrows, Space, X, C', fx: .74, c: '#8b3df0', c2: '#17c3b2',
     retro: 'A kart race for people who would rather look good than win. Strike poses in mid-air, then let your phantom stop the race.',
     kid: 'When the car is flying you have to do a cool pose. If you do not finish the pose you fall on your face.' },
+  { id: 'knellbreaker', title: 'Knellbreaker', kind: 'Action RPG combat', hold: 'Any way', keys: 'WASD, mouse', fx: .66, c: '#ee5d40', c2: '#45c9c0',
+    retro: 'A combat demo above the clouds. Chain sword cuts on the ground and in the air, parry on the beat and run up the hammer of a boss made of bells.',
+    kid: 'He has a red scarf and he jumps SO high. The bells are angry because nobody asked them if they want to ring.' },
 ];

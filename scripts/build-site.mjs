@@ -4,7 +4,7 @@
 import { execSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { GAMES } from '../launcher/games.js';
-const root = new URL('..', import.meta.url).pathname, out = root + 'site/', only = process.argv.slice(2), SKIP = /(^|\/)(README\.md|\.DS_Store)$/;
+const root = new URL('..', import.meta.url).pathname, out = root + 'site/', only = process.argv.slice(2), SKIP = /(^|\/)(README\.md|\.DS_Store|games\/[^/]+\/blender)$/;
 if (!only.length) rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
 cpSync(root + 'launcher', out, { recursive: true });
 for (const { id, title } of GAMES) {
