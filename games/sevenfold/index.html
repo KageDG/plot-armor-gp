@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sevenfold</title>
+<meta name="claude:search" content="Sevenfold is a roguelike about an inkblot test. Living ink creatures sit on a sheet of paper; you grab one and fold the whole page so that it lands on others, seven folds per plate. After each plate you say what you see in your own inkblot, and that answer becomes a new rule. Painted paper, wet ink and a desk at night. Similar to deck-building score chasers such as Balatro, but with paper folding.">
+<meta name="description" content="An inkblot test you can lose. Fold the page, make the ink meet, and say what you see.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120d0a">
+<link rel="icon" href="art/icon.svg">
+<link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="A sheet of paper on a desk"></canvas>
+<div id="hud" hidden>
+  <div class="plate"><b id="h-ses"></b><span id="h-pl"></span></div>
+  <div class="score"><b id="h-score">0</b><div class="bar"><i></i></div><span>of <em id="h-target"></em></span></div>
+  <div class="purse"><span id="h-gold" aria-label="Gold"></span><button id="b-menu" type="button" aria-label="Menu"><i></i></button></div>
+</div>
+<div id="law" hidden><b></b><span></span></div>
+<div id="read" hidden><div class="calc"><b id="r-ink">0</b><i>&times;</i><b id="r-mult">0</b></div><p id="r-note"></p><div id="folds" role="img"></div></div>
+<div id="seen" hidden aria-label="Your answers"></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="note" aria-live="polite"></div>
+<main id="over"></main>
+<div id="tip" hidden></div>
+<div id="boot"><p>Sevenfold</p><div><i></i></div></div>
+<noscript><p class="stop">Sevenfold needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
