@@ -1,6 +1,6 @@
 # Kage Arcade
 
-Eight browser games and a small launcher to start them.
+Nine browser games and a small launcher to start them.
 
 **Play:** https://kagedg.github.io/plot-armor-gp/
 
@@ -9,6 +9,7 @@ The launcher has two looks, switchable at the top right (or with `T`): **Retro**
 | Game | What it is | Folder |
 | --- | --- | --- |
 | [Plot Armor GP](https://kagedg.github.io/plot-armor-gp/plot-armor-gp/) | 3D fun racer that parodies shonen anime, solo or online | `games/plot-armor-gp` |
+| [Past Bedtime](https://kagedg.github.io/plot-armor-gp/past-bedtime/) | 3D racing roguelike with toy cars, on a track you build yourself | `games/past-bedtime` |
 | [Moonfray](https://kagedg.github.io/plot-armor-gp/moonfray/) | Cel-shaded action roguelite | `games/moonfray` * |
 | [Genewild](https://kagedg.github.io/plot-armor-gp/genewild/) | Creature-building roguelike | `games/genewild` * |
 | [Overtone](https://kagedg.github.io/plot-armor-gp/overtone/) | Turn-based roguelike in 2.5D pixel art | `games/overtone` * |
@@ -28,6 +29,7 @@ npx serve site                         # look at the result
 ```
 
 - Kontur, Ferngeist, Beistand and Posedrift are plain HTML and JavaScript. Edit the files, no build step needed.
+- Past Bedtime is plain JavaScript, too. Every model, texture and light map comes out of Blender scripts, see `games/past-bedtime/README.md`.
 - A game with a `package.json` is built with `npm run build:pages` (or `build`), and its `dist` folder is published.
 - `launcher/games.js` lists the games. To add one, create `games/<id>/`, add an entry there, put two pictures into `launcher/art/` (`<id>.png` with 225 x 175 pixels and `<id>-label.png` with 80 x 80) and a drawing into `SCENES` in `launcher/crayon.js`.
 

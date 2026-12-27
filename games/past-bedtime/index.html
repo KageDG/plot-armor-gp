@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Past Bedtime</title>
+<meta name="description" content="Toy cars race through a dark house. One night is one run: win parts, build the track yourself and stay up until sunrise.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140f2a">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preload" href="fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="pos"><b id="place">8</b><i id="th">th</i><span id="goal"></span></div>
+  <div id="lap"><b></b><span id="clockT"></span></div>
+  <canvas id="map" width="216" height="216"></canvas>
+  <button id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></svg></button>
+  <div id="beads"><i></i><b>0</b></div>
+  <div id="call" aria-live="off"></div>
+  <div id="warn"></div>
+  <div id="stick"><i></i></div>
+  <button id="gadget" type="button" aria-label="Use gadget"><span></span><span></span></button>
+  <button id="wind" type="button" aria-label="Wind up"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="zone" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/><path class="coil" d=""/></svg><b>WIND</b></button>
+  <div id="hint"></div>
+</div>
+<main id="ui"></main>
+<div id="curtain"><div class="clock" id="cclock"></div><p id="ctext"></p></div>
+<div id="flash"></div>
+<noscript><p style="padding:2rem;color:#fff3dc;font:18px sans-serif">Past Bedtime needs JavaScript and WebGL 2.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
