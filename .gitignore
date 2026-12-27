@@ -1,3 +1,5 @@
 node_modules/
 site/
 .DS_Store
+games/past-bedtime/blender/.cache/
+__pycache__/
