@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="retro">
+<head>
+<meta charset="utf-8">
+<title>Kage Arcade</title>
+<meta name="description" content="Eight browser games in one place. Pick a cartridge and press start.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120c24">
+<link rel="icon" href="art/icon.svg">
+<link rel="preload" href="fonts/pixelify-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+// Links to an online race from before the arcade existed still work.
+if(new URLSearchParams(location.search).has('room'))location.replace('plot-armor-gp/'+location.search);
+try{const t=localStorage.getItem('arcade.theme');if(t==='crayon')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body>
+<header>
+  <h1 id="logo"><span>Kage</span> <span>Arcade</span></h1>
+  <nav>
+    <button id="snd" type="button" aria-pressed="true"><i class="ic" aria-hidden="true"></i><span>Sound</span></button>
+    <button id="thm" type="button" role="switch" aria-checked="false" aria-label="Crayon theme"><b>Retro</b><i aria-hidden="true"></i><b>Crayon</b></button>
+  </nav>
+</header>
+<div id="retro">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="scan" aria-hidden="true"></div>
+  <main class="r-main">
+    <div class="r-head"><p id="r-no"></p><h2 id="r-title"></h2></div>
+    <div id="carts" role="listbox" aria-label="Games" tabindex="0"></div>
+    <div class="r-deck">
+      <div class="r-box"><p id="r-text"></p><dl id="r-facts"></dl></div>
+      <button id="r-start" type="button">Press start</button>
+    </div>
+    <div id="console" aria-hidden="true"><div class="slot"></div><div class="face"><i class="led"></i><i class="btn"></i><i class="btn"></i><span>K-8</span><i class="port"></i><i class="port"></i></div></div>
+  </main>
+</div>
+<div id="crayon">
+  <aside><button id="c-menu" type="button" aria-expanded="false" aria-controls="c-list">My games</button><ul id="c-list"></ul></aside>
+  <main class="c-main">
+    <section class="c-hero"><div class="c-pic"><canvas id="c-pic" width="1200" height="600" role="img"></canvas></div>
+      <h2 id="c-title"></h2>
+      <div class="c-row"><button id="c-play" type="button">PLAY</button><dl id="c-facts"></dl></div>
+      <p id="c-text"></p></section>
+    <section class="c-shelf"><h3>All the games I have</h3><div id="c-grid"></div></section>
+  </main>
+</div>
+<canvas id="wipe" aria-hidden="true"></canvas>
+<p id="live" class="sr" aria-live="polite"></p>
+<noscript><style>#retro,#crayon,nav{display:none!important}</style><p style="padding:2rem;font:18px sans-serif">The launcher needs JavaScript. Games: <a href="plot-armor-gp/">Plot Armor GP</a>, <a href="moonfray/">Moonfray</a>, <a href="genewild/">Genewild</a>, <a href="overtone/">Overtone</a>, <a href="kontur/">Kontur</a>, <a href="ferngeist/">Ferngeist</a>, <a href="beistand/">Beistand</a>, <a href="posedrift/">Posedrift</a></p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

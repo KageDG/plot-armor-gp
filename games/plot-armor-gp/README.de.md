@@ -4,7 +4,7 @@
 
 Shonen-Parodie-Fun-Racer in 3D für Handy (Portrait zuerst), Browser und PC. Mit RPG-Level-ups mitten im Rennen, Ultis, Bots und Online-Multiplayer.
 
-**Spielen:** https://kagedg.github.io/plot-armor-gp/
+**Spielen:** https://kagedg.github.io/plot-armor-gp/plot-armor-gp/
 
 ![Menü und drei Strecken](docs/screenshot.webp)
 

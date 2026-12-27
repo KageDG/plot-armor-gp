@@ -1,0 +1,31 @@
+// Klang: alles synthetisch über WebAudio. Musik ist ein kleiner Sequenzer mit Bass, Schlagzeug und Stichen.
+let A = null, out, mus, noise, on = { sfx: true, music: true }, cur = null, timer = null, nextT = 0, st = 0;
+export function unlock() { if (A) { if (A.state === 'suspended') A.resume(); return; } try { A = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } const c = A.createDynamicsCompressor(); c.connect(A.destination); out = A.createGain(); out.gain.value = .5; out.connect(c); mus = A.createGain(); mus.gain.value = .26; mus.connect(c); const b = A.createBuffer(1, A.sampleRate, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; noise = b; if (want) music(want); }
+export function pauseAudio(p) { if (A) p ? A.suspend() : A.resume(); }
+export function setAudio(o) { on = { ...on, ...o }; if (mus) mus.gain.value = on.music ? .26 : 0; }
+const osc = (t, f0, f1, d, type, g, dst = out) => { const o = A.createOscillator(), a = A.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(a); a.connect(dst); o.start(t); o.stop(t + d + .02); };
+const nse = (t, d, f, q, g, dst = out, type = 'bandpass', f1) => { const s = A.createBufferSource(), b = A.createBiquadFilter(), a = A.createGain(); s.buffer = noise; b.type = type; b.frequency.setValueAtTime(f, t); if (f1) b.frequency.exponentialRampToValueAtTime(f1, t + d); b.Q.value = q; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b); b.connect(a); a.connect(dst); s.start(t, Math.random() * .5); s.stop(t + d + .02); };
+export function sfx(n, x) {
+  if (!A || !on.sfx || A.state !== 'running') return; const t = A.currentTime + .005;
+  ({
+    tap: () => osc(t, 620, 880, .06, 'square', .06), place: () => { nse(t, .07, 1800, 1, .3); osc(t, 220, 330, .09, 'triangle', .25); }, no: () => osc(t, 190, 120, .16, 'square', .1),
+    wind: () => { nse(t, .4, 300, 2, .3, out, 'bandpass', 1800); osc(t, x === 'W' ? 70 : x === 'H' ? 160 : 260, x === 'L' ? 130 : 320, .4, 'sawtooth', .09); }, whoosh: () => nse(t, .1, 2400, 1.5, .22, out, 'bandpass', 800),
+    hit: () => { nse(t, .06, 900, .8, .5); osc(t, 170, 60, .08, 'square', .16); }, boom: () => { nse(t, .3, 1400, .5, .9, out, 'lowpass', 120); osc(t, 150, 34, .42, 'sine', .9); osc(t, 420, 60, .12, 'square', .2); }, block: () => { osc(t, 900, 500, .16, 'square', .14); nse(t, .12, 3000, 3, .4); }, guard: () => osc(t, 330, 520, .14, 'triangle', .2), miss: () => nse(t, .28, 1200, 1, .22, out, 'bandpass', 300),
+    rise: () => { nse(t, .5, 200, 1, .5, out, 'lowpass', 1600); osc(t, 60, 240, .5, 'sawtooth', .12); }, splash: () => { osc(t, 55, 880, .5, 'sawtooth', .2); osc(t + .16, 1320, 1320, .6, 'square', .08); osc(t + .16, 990, 990, .6, 'square', .08); nse(t, .16, 5000, .5, .5); },
+    menace: () => { for (let i = 0; i < 4; i++) osc(t + i * .17, 74, 50, .22, 'sawtooth', .22); }, rule: () => { osc(t, 990, 330, .5, 'triangle', .22); osc(t + .05, 1050, 350, .5, 'triangle', .18); }, expose: () => { [392, 494, 587, 784].forEach((f, i) => osc(t + i * .07, f, f, .5, 'sawtooth', .11)); nse(t + .28, .5, 6000, .4, .3); }, wrong: () => { osc(t, 220, 98, .5, 'sawtooth', .2); osc(t, 233, 104, .5, 'sawtooth', .2); },
+    heal: () => [523, 659, 784].forEach((f, i) => osc(t + i * .06, f, f * 1.01, .3, 'sine', .16)), coin: () => { osc(t, 1320, 1320, .07, 'square', .08); osc(t + .07, 1760, 1760, .2, 'square', .08); }, evolve: () => { for (let i = 0; i < 9; i++) osc(t + i * .05, 200 * 1.19 ** i, 210 * 1.19 ** i, .24, 'triangle', .13); nse(t + .4, .5, 4000, .5, .35, out, 'bandpass', 900); }, page: () => nse(t, .22, 3400, .7, .3, out, 'bandpass', 1200), win: () => [392, 523, 659, 784, 1047].forEach((f, i) => osc(t + i * .09, f, f, .4, 'square', .08)), lose: () => [330, 294, 247, 196].forEach((f, i) => osc(t + i * .2, f, f * .98, .5, 'sawtooth', .1)),
+  }[n] || (() => {}))();
+}
+const SONGS = { // Tonleiterstufen in Halbtönen, bpm, Bassmuster, Stiche
+  title: { bpm: 96, root: 45, bass: [0, , 0, , 3, , , 5, , 6, 7, , 10, , 7, ], stab: [0, 3, 7, 10], at: [2, 10], drum: 1 }, map: { bpm: 88, root: 43, bass: [0, , , 7, , , 10, , 0, , , 12, , 10, , 7], stab: [0, 3, 7, 14], at: [4], drum: .6 },
+  fight: { bpm: 128, root: 40, bass: [0, 0, , 0, 3, , 0, , 5, 5, , 6, 7, , 10, 7], stab: [0, 3, 7, 10], at: [3, 6, 14], drum: 1.2 }, boss: { bpm: 142, root: 38, bass: [0, 0, 1, 0, , 0, 7, 6, 0, 0, 1, 0, 8, , 7, 1], stab: [0, 1, 7, 8], at: [0, 6, 11], drum: 1.4 }, event: { bpm: 72, root: 42, bass: [0, , , , , , 6, , 1, , , , , , 7, ], stab: [0, 3, 6, 11], at: [8], drum: .25 },
+};
+const HZ = n => 440 * 2 ** ((n - 69) / 12); let want = null;
+export function music(n) { want = n; if (!A || cur === n) return; cur = n; st = 0; nextT = A.currentTime + .08; clearInterval(timer); if (!n) return; timer = setInterval(() => { if (A.state !== 'running') { nextT = A.currentTime + .05; return; } if (nextT < A.currentTime - .3) nextT = A.currentTime + .03; while (nextT < A.currentTime + .18) { tick(SONGS[cur], st++, nextT); nextT += 60 / SONGS[cur].bpm / 4; } }, 50); }
+function tick(S, i, t) {
+  const k = i % 16, bar = (i >> 4) % 8, tr = [0, 0, 3, 3, -2, -2, 5, 1][bar], d = S.drum, b = S.bass[k]; if (!on.music) return;
+  if (b !== undefined) { const f = HZ(S.root + tr + b); osc(t, f, f * .99, .22, 'sawtooth', .38, mus); osc(t, f / 2, f / 2, .24, 'square', .22, mus); }
+  if (S.at.includes(k)) S.stab.forEach((x, j) => { const f = HZ(S.root + 24 + tr + x); osc(t, f, f, .16 + (bar % 2) * .1, j % 2 ? 'square' : 'sawtooth', .075, mus); });
+  if (k % 4 === 0 && (d > .5 || k === 0)) { osc(t, 140, 38, .2, 'sine', .8 * Math.min(1, d), mus); } if (k % 8 === 4 && d > .3) { nse(t, .15, 1900, .7, .5 * d, mus); osc(t, 230, 120, .08, 'triangle', .3, mus); } if (d > .5 && k % 2 === 0) nse(t, k % 4 === 2 ? .07 : .03, 8000, 1, .16 * d, mus, 'highpass');
+  if (bar > 3 && (k * 5 + bar * 3) % 7 < 2 && d > .3) { const f = HZ(S.root + 36 + tr + [0, 3, 5, 7, 10, 12][(k * 7 + bar * 5) % 6]); osc(t, f, f * 1.004, .13, 'square', .05, mus); }
+}

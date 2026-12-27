@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Posedrift</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%2317c3b2' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23ffd21f' d='M2 1h4v3h1v3H5V5H3v2H1V4h1z'/%3E%3C/svg%3E">
+<meta name="description" content="A loud, inky kart racer: drift, strike poses in mid-air and unleash your phantom.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light;--ink:#1a0f2e;--paper:#fff8e8;--hot:#e3223f;--sun:#ffd21f;--pop:#17c3b2;--big:"Dela Gothic One","Arial Black",Impact,sans-serif;--txt:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--pop);color:var(--ink);font:600 18px/1.3 var(--txt);touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;display:flex}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+#title{flex-direction:column;justify-content:space-between;padding:clamp(16px,4vmin,44px);pointer-events:none}
+#title>*{pointer-events:auto}
+h1{margin:0;padding-left:.04em;font:400 clamp(60px,min(19vw,24vh),190px)/.84 var(--big);letter-spacing:-.03em;transform:rotate(-5deg) skewX(-10deg);transform-origin:0 0;padding-top:.32em;color:var(--paper);-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;filter:drop-shadow(.055em .055em 0 var(--ink));pointer-events:none!important}
+h1 span{display:block}h1 span+span{margin-left:.32em;color:var(--sun)}
+.menu{display:flex;flex-direction:column;gap:10px;width:min(340px,100%)}
+.btn{min-height:56px;padding:6px 26px;background:var(--ink);color:var(--paper);font:400 22px/1.1 var(--big);text-align:left;transform:skewX(-10deg);transition:transform .12s,background .12s}
+.btn>span{display:block;transform:skewX(10deg)}
+.btn:hover,.btn:active{background:var(--hot);transform:skewX(-10deg) translateX(8px)}
+.btn.go{background:var(--hot);color:#fff}.btn.go:hover{background:var(--ink)}
+.row{display:flex;gap:10px}.row .btn{flex:1;font-size:16px;min-height:48px;padding:6px 14px;text-align:center}
+.lite{background:var(--paper)!important;color:var(--ink)!important}
+#load{align-items:center;justify-content:center;background:var(--pop);font:400 28px var(--big)}
+</style>
+<div class="screen" id="load">Posedrift</div>
+<section class="screen" id="title" hidden>
+  <h1><span>Pose</span><span>drift</span></h1>
+  <div class="menu">
+    <button class="btn go" id="bGP"><span data-t="gp"></span></button>
+    <button class="btn" id="bOne"><span data-t="single"></span></button>
+    <div class="row"><button class="btn lite" id="bHow"><span data-t="how"></span></button><button class="btn lite" id="bLang"><span></span></button><button class="btn lite" id="bSnd"><span></span></button></div>
+  </div>
+</section>
+
+<style>
+#pick{justify-content:flex-end;pointer-events:none}
+.panel{pointer-events:auto;background:var(--paper);display:flex;flex-direction:column;gap:12px;padding:clamp(14px,2.4vmin,28px) clamp(16px,3vmin,34px);width:min(47vw,620px);height:100%;overflow-y:auto;touch-action:pan-y;clip-path:polygon(34px 0,100% 0,100% 100%,0 100%);padding-left:clamp(48px,5vw,64px)}
+.panel h2{margin:0;font:400 clamp(26px,4.4vmin,40px)/1.02 var(--big);letter-spacing:-.01em}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.faces button{aspect-ratio:1/.86;background-size:cover;background-position:50% 72%;box-shadow:inset 0 0 0 3px var(--ink);transform:skewX(-5deg)}
+.faces button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 5px var(--hot);z-index:1}
+.ph{background:var(--ink);color:var(--paper);padding:10px 16px 12px}
+.ph b{display:block;font:400 21px/1.15 var(--big);color:var(--sun)}
+.ph p{margin:3px 0 0;font-size:18px;line-height:1.25}
+.stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;align-items:center;font-size:17px}
+.stats i{height:13px;background:repeating-linear-gradient(100deg,var(--ink) 0 calc(20% - 4px),transparent 0 20%);display:block}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:46px;background:#eadfc6;font-size:18px;transform:skewX(-8deg);padding:0 6px;line-height:1.05}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg.tr button{min-height:58px;background:var(--k);color:var(--ink);opacity:.62}.seg.tr button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 4px var(--ink)}
+.foot{display:flex;gap:10px;margin-top:auto;padding-top:4px}.foot .go{flex:1}
+@media (orientation:portrait){#pick{align-items:flex-end}#pick .panel{width:100%;height:auto;max-height:64%;clip-path:polygon(0 22px,100% 0,100% 100%,0 100%);padding:32px 16px 12px;gap:9px}#pick h2{font-size:25px}.faces button{aspect-ratio:1/.6}.stats{grid-auto-flow:column;grid-template-rows:auto auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px}.seg.tr button{min-height:48px}}
+@media (max-height:460px){.panel{gap:8px;padding-block:10px}.faces{grid-template-columns:repeat(8,minmax(0,1fr))}.panel h2{font-size:22px}.ph{padding:6px 14px}.ph p{font-size:16px}.btn{min-height:46px;font-size:17px;padding-inline:16px}h1{padding-left:.06em;font-size:25vh}.menu{width:min(400px,46vw);display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu .row{grid-column:1/-1}.row .btn{min-height:40px;font-size:14px}.stats{grid-auto-flow:column;grid-template-rows:auto auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px;font-size:16px}.seg button{min-height:40px;font-size:16px}.seg.tr button{min-height:42px}.faces button{aspect-ratio:1}}
+</style>
+<section class="screen" id="pick" hidden>
+  <div class="panel">
+    <h2 id="pName"></h2>
+    <div class="faces" id="faces"></div>
+    <div class="ph"><b id="pPh"></b><p id="pDesc"></p></div>
+    <div class="stats" id="stats"></div>
+    <div class="seg tr" id="trk"></div>
+    <div class="seg" id="diff"></div>
+    <div class="foot"><button class="btn lite" id="bBack" style="background:#eadfc6!important"><span data-t="back"></span></button><button class="btn go" id="bStart"><span data-t="start"></span></button></div>
+  </div>
+</section>
+
+<style>
+#hud{pointer-events:none;color:var(--paper)}
+#hud .o,#msg{-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
+#rank{position:absolute;left:clamp(12px,2.4vw,34px);top:clamp(6px,1.6vh,20px);font:400 clamp(54px,12vmin,110px)/1 var(--big);transform:rotate(-5deg) skewX(-8deg);-webkit-text-stroke:.12em var(--ink)!important;color:var(--sun)}
+#rank small{font-size:.38em}
+#info{position:absolute;left:0;right:0;top:clamp(10px,2vh,20px);text-align:center;font:italic 800 clamp(20px,3.4vmin,30px)/1.1 var(--txt)}
+#map{position:absolute;right:clamp(10px,2vw,28px);top:clamp(54px,8vh,70px);width:clamp(92px,20vmin,170px);height:clamp(92px,20vmin,170px)}
+#bPause{pointer-events:auto;position:absolute;right:clamp(8px,2vw,26px);top:8px;width:46px;height:44px;background:var(--ink);transform:skewX(-8deg)}
+#bPause::before{content:"";position:absolute;inset:12px 16px;border:solid var(--paper);border-width:0 5px}
+#feed{position:absolute;left:50%;top:17%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:min(92vw,560px)}
+#feed div{display:flex;align-items:center;gap:9px;background:var(--ink);font-size:18px;padding:0 16px 0 0;transform:skewX(-8deg);height:36px;animation:in .16s}
+#feed img{height:36px;width:42px;object-fit:cover}
+@keyframes in{from{opacity:0;translate:-30px 0}}
+#nerve{position:absolute;left:50%;bottom:clamp(12px,2.6vh,26px);transform:translateX(-50%);width:min(420px,44vw);text-align:center}
+#nerve b{font:400 clamp(14px,2.4vmin,19px)/1.3 var(--big);display:block}
+.bars{display:flex;gap:6px;transform:skewX(-14deg)}.bars i{flex:1;height:19px;background:#1a0f2ecc;box-shadow:0 0 0 3px var(--ink);overflow:hidden}.bars i::after{content:"";display:block;height:100%;width:100%;background:var(--sun);transform-origin:0 0;transform:scaleX(var(--f,0))}
+#nerve.full .bars i::after{background:var(--hot)}#nerve.full{animation:pulse .5s infinite alternate}@keyframes pulse{to{scale:1.05}}
+#msg{position:absolute;inset:auto 0 48% 0;text-align:center;font:400 clamp(44px,13vmin,130px)/.95 var(--big);transform:rotate(-4deg) skewX(-8deg);color:var(--sun);padding:0 12px;pointer-events:none}
+#msg.up{bottom:auto;top:13%}
+#msg.sm{font-size:clamp(24px,5.4vmin,50px)}
+#msg.pop{animation:pop .22s}@keyframes pop{from{scale:2.2;opacity:0}}
+#touch{position:absolute;inset:0;pointer-events:none}
+#steer{position:absolute;left:0;bottom:0;width:52%;height:62%;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:132px;height:56px;margin:-28px 0 0 -66px;border:4px solid var(--paper);background:#1a0f2e66;transform:skewX(-10deg);left:27vw;bottom:calc(max(18px,3vh) + 30px)}
+#knob::after{content:"";position:absolute;left:calc(50% - 22px + var(--s,0)*38px);top:4px;bottom:4px;width:44px;background:var(--sun)}
+.tb{position:absolute;pointer-events:auto;touch-action:none;color:var(--paper);background:#1a0f2ed9;border:4px solid var(--paper);font:400 15px/1.05 var(--big);transform:skewX(-8deg);display:grid;place-items:center;padding:4px}
+.tb.on{background:var(--hot)}.tb.dim{opacity:.45}
+#tD{right:14px;bottom:max(18px,3vh);width:126px;height:112px;font-size:22px}
+#tS{right:150px;bottom:max(18px,3vh);width:84px;height:84px}
+#tU{right:14px;bottom:calc(max(18px,3vh) + 122px);width:126px;height:62px}
+#tU.rdy{background:var(--hot);animation:pulse .4s infinite alternate}
+.touch #nerve{width:min(300px,34vw)}
+@media (orientation:portrait){.touch #nerve{left:18px;transform:none;bottom:calc(max(18px,3vh) + 100px);width:calc(100% - 184px)}#knob{left:24vw}#tS{right:146px;width:76px}#info{text-align:left;left:clamp(12px,2.4vw,34px);top:calc(clamp(54px,12vmin,110px) + 18px)}}
+#cut{position:absolute;left:-5%;right:-5%;top:24%;height:36%;background:var(--sun);transform:rotate(-7deg);border-block:8px solid var(--ink);overflow:hidden;display:flex;align-items:center;gap:3%;padding:0 9%;color:var(--ink);animation:cutin .16s}
+@keyframes cutin{from{transform:rotate(-7deg) translateX(-100%)}}
+#cut img{height:135%;align-self:center;margin-block:-20%}
+#cut b{font:400 clamp(28px,8vmin,84px)/.95 var(--big);display:block}#cut em{font:italic 800 clamp(18px,3.6vmin,34px)/1.1 var(--txt)}
+</style>
+<section class="screen" id="hud" hidden>
+  <div id="rank" class="o"></div><div id="info" class="o"></div><canvas id="map" width="340" height="340"></canvas><div id="feed" aria-live="off"></div>
+  <div id="nerve"><b class="o" id="nName"></b><div class="bars"><i></i><i></i><i></i></div></div>
+  <div id="touch" hidden><div id="steer"><div id="knob"></div></div><button class="tb" id="tS"></button><button class="tb" id="tU"></button><button class="tb" id="tD"></button></div>
+  <button id="bPause" aria-label="Pause"></button>
+  <div id="cut" hidden></div><div id="msg"></div>
+</section>
+
+<style>
+#box{align-items:center;justify-content:center;padding:14px;background:#1a0f2e80}
+#box>div{background:var(--paper);max-width:640px;width:100%;max-height:100%;overflow-y:auto;touch-action:pan-y;padding:clamp(16px,3.4vmin,32px);display:flex;flex-direction:column;gap:12px;box-shadow:12px 12px 0 var(--ink)}
+#box h2{margin:0;font:400 clamp(28px,6vmin,46px)/1 var(--big)}
+#box p{margin:0;font-size:18px}
+#box dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 16px;font-size:18px;line-height:1.25}#box dt{font:400 16px/1.4 var(--big);color:var(--hot)}#box dd{margin:0}
+.tab{display:grid;gap:3px}.tab div{display:grid;grid-template-columns:30px 46px minmax(0,1fr) auto 44px;gap:10px;align-items:center;height:38px;background:#f1e6cd;padding-right:12px;font-size:19px}.tab div.me{background:var(--sun)}.tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab img{height:38px;width:46px;object-fit:cover}.tab b{font:400 17px var(--big);text-align:right}
+@media (max-height:460px){.tab{grid-template-columns:1fr 1fr}.tab div{height:32px;font-size:17px}.tab img{height:32px}}
+</style>
+<section class="screen" id="box" hidden><div role="dialog" aria-modal="true"></div></section>
+
+<script src="three.min.js"></script>
+<script src="art.js"></script>
+<script src="track.js"></script>
+<script src="race.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

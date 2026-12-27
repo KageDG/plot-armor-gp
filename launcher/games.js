@@ -1,0 +1,28 @@
+// One entry per game. `id` is the folder under games/ and the path on the site.
+// fx: horizontal focus of the pixel art (0..1), used when the picture is cropped on narrow screens.
+export const GAMES = [
+  { id: 'plot-armor-gp', title: 'Plot Armor GP', kind: 'Fun racer', hold: 'Upright', keys: 'Arrows, Space', fx: .8, c: '#ff5a3c', c2: '#ffd23e',
+    retro: 'Eight shonen clichés, four tracks, zero chill. Drift, level up mid-race and scream your attack names. Alone against bots or online with friends.',
+    kid: 'There is a boy and his hair is on fire but he LIKES it. You can race your friends. The grandma is secretly the strongest one.' },
+  { id: 'moonfray', title: 'Moonfray', kind: 'Action roguelite', hold: 'Upright', keys: 'WASD, mouse', fx: .64, c: '#a78bfa', c2: '#ff5d7a',
+    retro: 'The moon is coming undone. Build a hero, pick a weapon, dodge through the dungeon and stack threads until everything explodes nicely.',
+    kid: 'The moon is made of yarn and somebody pulled it. Now you have to fix it with a very big sword.' },
+  { id: 'genewild', title: 'Genewild', kind: 'Creature roguelike', hold: 'Upright', keys: 'Mouse', fx: .62, c: '#8b5cf6', c2: '#f5ae3d',
+    retro: 'Every body part is a weapon. Win a battle, take the horns, breed something better and see how far your creation gets.',
+    kid: 'You can build your own monster! Mine has wings and three eyes and also hooves. His name is Kevin.' },
+  { id: 'overtone', title: 'Overtone', kind: 'Turn-based roguelike', hold: 'Sideways', keys: 'Arrows, Enter', fx: .78, c: '#e0a030', c2: '#7fd8ff',
+    retro: 'Climb an opera house that never closed. Choose which body part to strike while your companion keeps changing shape.',
+    kid: 'It is a big music castle with ghosts in it. Your ghost is the good one. You have to hit the arm FIRST.' },
+  { id: 'kontur', title: 'Kontur', kind: 'Strategy roguelike', hold: 'Upright', keys: 'Mouse, touch', fx: .78, c: '#ff4fa3', c2: '#ffe600',
+    retro: 'Each round is a comic page with three panels. Plan yours, see through the secret rule and let the ink decide what you become.',
+    kid: 'You touch the ink and then there are two of you. It is like a comic but you get to say what happens.' },
+  { id: 'ferngeist', title: 'Ferngeist', kind: 'Tactical pixel RPG', hold: 'Sideways', keys: 'Mouse, 1 to 4', fx: .8, c: '#2fb8b0', c2: '#ffb347',
+    retro: 'A postcard with no sender. A spirit with no shape. Push, pull and pose your way along the coast to the last station.',
+    kid: 'Somebody sent a postcard and there is a ghost next to you. He is not scary. He helps you punch.' },
+  { id: 'beistand', title: 'Beistand', kind: 'Voxel roguelike', hold: 'Upright', keys: 'Mouse, 1 to 4', fx: .32, c: '#e0355f', c2: '#ffc81f',
+    retro: 'The body is the board. Carve away block after block, cut off the arm that is about to hit you and reach the heart.',
+    kid: 'He is made of a million tiny blocks and you can knock them ALL off. The pink one is his heart. Be careful.' },
+  { id: 'posedrift', title: 'Posedrift', kind: 'Kart racer', hold: 'Any way', keys: 'Arrows, Space, X, C', fx: .74, c: '#8b3df0', c2: '#17c3b2',
+    retro: 'A kart race for people who would rather look good than win. Strike poses in mid-air, then let your phantom stop the race.',
+    kid: 'When the car is flying you have to do a cool pose. If you do not finish the pose you fall on your face.' },
+];

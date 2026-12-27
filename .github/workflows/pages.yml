@@ -1,4 +1,4 @@
-# Baut das Spiel bei jedem Push auf main und veröffentlicht es über GitHub Pages (Online-Räume per Peer-to-Peer).
+# Builds the launcher and all games on every push to main and publishes them on GitHub Pages.
 name: GitHub Pages
 on:
   push:
@@ -17,14 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm test
-      - run: npm run build:pages
+        with: { node-version: 22, cache: npm, cache-dependency-path: games/*/package-lock.json }
+      - run: node scripts/build-site.mjs
         env:
-          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/plot-armor-gp/
       - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
+        with: { path: site }
   deploy:
     needs: build
     runs-on: ubuntu-latest
