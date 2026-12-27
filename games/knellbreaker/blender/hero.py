@@ -364,14 +364,18 @@ def bake_and_save(name='hero',size=1024,samples=48):
         me=bpy.data.meshes.new(nm); me.from_pydata(np.vstack(full.v).tolist(),[],[full.f[i] for i in ids]); uv=me.uv_layers.new(name='UVMap'); uv.data.foreach_set('uv',np.array([c for i in ids for t in full.uv[i] for c in t],np.float32)); me.materials.append(bpy.data.materials.new(nm)); me.polygons.foreach_set('use_smooth',[True]*len(ids)); o=bpy.data.objects.new(nm,me); bpy.context.collection.objects.link(o); obs.append(o)
     ao=bake_ao(obs[0],size,samples); [bpy.data.objects.remove(o) for o in obs]
     ao=np.asarray(Image.fromarray((np.clip(ao,0,1)*255).astype(np.uint8)).resize((A.S,A.S),Image.BICUBIC),np.float32)/255; ao=np.clip(ao*1.15,0,1); A.alb*=(.62+.38*ao)[...,None]; A.save(OUT+'/'+name,ao=ao)
-if __name__=="__main__":
+def animate(arm,ob,sw):
+    import clips; actions(arm,clips.solved()); export(OUT+'/hero.glb',[arm,ob,sw]); print('hero.glb',os.path.getsize(OUT+'/hero.glb')//1024,'KB')
+if __name__=="__main__" and 'clips' in __import__('sys').argv: # only the animations changed: reuse the finished character
+    import addon_utils; bpy.ops.wm.open_mainfile(filepath=OUT+'/hero.blend'); addon_utils.enable('io_scene_gltf2'); arm=bpy.data.objects['Aven']; arm.animation_data_clear()
+    for a in list(bpy.data.actions): bpy.data.actions.remove(a)
+    animate(arm,bpy.data.objects['Hero'],bpy.data.objects['Sword']); bpy.ops.wm.save_as_mainfile(filepath=OUT+'/hero.blend')
+elif __name__=="__main__":
     import sys; reset(); build(); b=OUT+'/hero'; final='final' in sys.argv
     if final: bake_and_save()
     else: A.save(b)
     hairtex(OUT+'/hair'); facesheet(OUT+'/face_color.png'); arm=armature('Aven',BONES)
     ob=M.build('Hero',[material('body',b),material('hair',OUT+'/hair',double=True)]+[material(n,OUT+'/face',rough=.35,alpha=True) for n in ('eyes','brows','mouth')],arm); print('verts',len(ob.data.vertices),'tris',sum(len(p.vertices)-2 for p in ob.data.polygons)); sw=sword()
     if final:
-        import clips; C={}
-        for k,(keys,dur,loop,kw) in clips.CL.items(): n,tr,_=clips.solve([(t,{a:b for a,b in d.items() if a!='R_'}) for t,d in keys],dur,loop,**kw); C[k]=(n,tr)
-        actions(arm,C); export(OUT+'/hero.glb',[arm,ob,sw]); print('hero.glb',os.path.getsize(OUT+'/hero.glb')//1024,'KB')
+        animate(arm,ob,sw)
     bpy.ops.wm.save_as_mainfile(filepath=OUT+('/hero.blend' if final else '/hero_raw.blend'))
