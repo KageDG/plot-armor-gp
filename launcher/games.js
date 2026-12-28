@@ -25,4 +25,7 @@ export const GAMES = [
   { id: 'posedrift', title: 'Posedrift', kind: 'Kart racer', hold: 'Any way', keys: 'Arrows, Space, X, C', fx: .74, c: '#8b3df0', c2: '#17c3b2',
     retro: 'A kart race for people who would rather look good than win. Strike poses in mid-air, then let your phantom stop the race.',
     kid: 'When the car is flying you have to do a cool pose. If you do not finish the pose you fall on your face.' },
+  { id: 'tidemark', title: 'Tidemark', kind: 'Two-sided tower defense', hold: 'Upright', keys: 'Mouse, 1 to 5, Q W E R', fx: .5, c: '#ffc04f', c2: '#2fb8b0',
+    retro: 'One lighthouse, one long night. Build the harbor and keep the light burning, or lead what lives below and put it out. Alone against bots or online, with bans if you dare.',
+    kid: 'There is a tower with a big light and the sea is MAD about it. You can be the tower or you can be the sea. I am always the crab with the crown.' },
 ];

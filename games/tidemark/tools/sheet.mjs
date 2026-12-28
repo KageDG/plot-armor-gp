@@ -1,0 +1,9 @@
+// Draws a contact sheet of the sprites:  node tools/sheet.mjs deep|keep|icon out.png [scale] [ids,...]
+import { createRequire } from 'node:module'; import { Sculpt } from '../js/sculpt.js';
+const sharp = createRequire('/opt/npm-tools/node_modules/')('sharp'); const [what, out, scale = 4, ids] = process.argv.slice(2);
+const list = []; if (what === 'deep') { const { DEEP } = await import('../js/art-deep.js'); for (const id in DEEP) if (!ids || ids.split(',').includes(id)) for (const t of ids ? [0, .25, .5, .75] : [.1]) { const [w, h, f] = DEEP[id], S = new Sculpt(w + 2, h + 2); S.ox = 1; S.oy = 1; f(S, Math.sin(t * 6.283), Math.cos(t * 6.283), t); S.ox = S.oy = 0; S.outline(); list.push(S); } }
+else { const { keepSprite, iconSprite, KEEP, ICON } = await import('../js/art-keep.js'); if (what === 'icon') for (const id in ICON) list.push(iconSprite(id)); else for (const id in KEEP) if (!ids || ids.split(',').includes(id)) for (const [r, d] of ids ? [[1, 0], [1, 4], [2, 8], [3, 12], [3, 14]] : [[1, 2]]) list.push(keepSprite(id, r, d, .1)); }
+const cw = Math.max(...list.map(s => s.w)) > 50 && !ids ? 60 : Math.max(...list.map(s => s.w)) + 4, ch = Math.max(...list.map(s => s.h)) + 4, cols = Math.floor(1500 / (cw * scale)), rows = Math.ceil(list.length / cols), W = cols * cw, H = rows * ch, b = Buffer.alloc(W * H * 3);
+for (let i = 0; i < W * H; i++) { b[i * 3] = 52; b[i * 3 + 1] = 74; b[i * 3 + 2] = 92; }
+list.forEach((s, k) => { const X = (k % cols) * cw + ((cw - s.w) >> 1), Y = Math.floor(k / cols) * ch + ch - s.h - 2; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const i = y * s.w + x; if (!s.c[i * 4 + 3]) continue; const j = ((Y + y) * W + X + x) * 3; for (let q = 0; q < 3; q++) b[j + q] = Math.min(255, s.c[i * 4 + q] + s.e[i * 3 + q] * .3); } });
+await sharp(b, { raw: { width: W, height: H, channels: 3 } }).resize(W * scale, H * scale, { kernel: 'nearest' }).png().toFile(out); console.log(W * scale, H * scale, list.length);
