@@ -25,4 +25,7 @@ export const GAMES = [
   { id: 'posedrift', title: 'Posedrift', kind: 'Kart racer', hold: 'Any way', keys: 'Arrows, Space, X, C', fx: .74, c: '#8b3df0', c2: '#17c3b2',
     retro: 'A kart race for people who would rather look good than win. Strike poses in mid-air, then let your phantom stop the race.',
     kid: 'When the car is flying you have to do a cool pose. If you do not finish the pose you fall on your face.' },
+  { id: 'last-match', title: 'Last Match', kind: 'Bomb roguelike', hold: 'Upright', keys: 'Arrows, Space, Shift', fx: .5, c: '#e8461c', c2: '#ffc02c',
+    retro: 'New Year\'s Eve in a fireworks factory. You are the last match in the box. Pack your own shells, tile by tile, and reach the roof before midnight.',
+    kid: 'He is a match and his head is on fire and that is NORMAL. He puts down a bomb and then you have to RUN. The big box has a crown.' },
 ];

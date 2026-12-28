@@ -41,7 +41,7 @@ function buildCrayon() {
   if (crayonReady) return; crayonReady = true; hero.onclick = () => launch();
   GAMES.forEach((g, i) => {
     const li = el('li'), a = el('button', '', `<canvas width="76" height="76"></canvas><span>${g.title}</span>`); a.type = 'button'; a.onclick = () => { select(i); if (innerWidth <= 860) menu(false); }; li.append(a); $('#c-list').append(li);
-    const b = el('button', '', `<canvas width="360" height="360"></canvas><span>${g.title}</span>`); b.type = 'button'; b.style.setProperty('--r', [-1, 1.4, -.6, .9, -1.6, .7, 1.1, -1.2][i]); b.onclick = () => { select(i); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; $('#c-grid').append(b); covers[g.id] = { small: a, big: b };
+    const b = el('button', '', `<canvas width="360" height="360"></canvas><span>${g.title}</span>`); b.type = 'button'; b.style.setProperty('--r', [-1, 1.4, -.6, .9, -1.6, .7, 1.1, -1.2][i % 8]); b.onclick = () => { select(i); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; $('#c-grid').append(b); covers[g.id] = { small: a, big: b };
     setTimeout(() => { const c = b.firstChild; drawScene(c, g.id, i * 7 + 3, true); const s = a.firstChild.getContext('2d'); s.imageSmoothingQuality = 'high'; s.drawImage(c, 0, 0, 76, 76); }, 30 + i * 35);
   });
 }
