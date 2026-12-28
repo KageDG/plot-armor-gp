@@ -80,6 +80,14 @@ export const SCENES = {
     c.shape([[60, 80], [66, 66], [90, 66], [128, 70], [140, 80], [136, 88], [64, 88]], '#8b3df0', '#33106a', 1.8); c.line([[72, 77], [120, 78]], '#ffd21f', 3); c.line([[88, 66], [84, 54]], '#33106a', 5); c.line([[98, 66], [104, 56]], '#33106a', 5); c.shape([[84, 38], [104, 38], [102, 57], [86, 57]], '#ffd21f'); c.line([[85, 42], [72, 34], [80, 22]], '#8b3df0', 4.6); c.line([[103, 42], [114, 48], [106, 55]], '#8b3df0', 4.6); c.shape(c.oval(94, 29, 8.5, 8.5), '#ffd9b5'); c.shape([[84, 26], [82, 12], [96, 6], [112, 10], [106, 18], [104, 26], [94, 22]], '#3a1a8a', '#1a0a4a', 1.5); c.dot(91, 29, 1.1); c.dot(98, 29, 1.1); c.smile(95, 32, 3.6);
     wheel(c, 74, 88, 8); wheel(c, 126, 88, 8);
   },
+  'last-match'(c) {
+    c.fill([[0, 0], [200, 0], [200, 80], [0, 80]], '#3a3a9c', 5, -.5, .9); c.fill([[0, 80], [200, 78], [200, 100], [0, 100]], '#8a5a3a', 3.4, .04);
+    for (const [x, y, r, col] of [[28, 26, 17, '#ff5fa0'], [172, 24, 18, '#5fe0a0'], [140, 12, 9, '#ffc400'], [60, 14, 9, '#7fd8ff']]) { for (let i = 0; i < 10; i++) { const a = i * .628; c.line([[x + Math.cos(a) * r * .3, y + Math.sin(a) * r * .3], [x + Math.cos(a) * r, y + Math.sin(a) * r]], col, 1.8); } c.dot(x, y, 1.2); }
+    c.shape(c.rect(8, 58, 30, 27), '#d9a05a', '#7a4a20', 1.6, 2.8); c.line([[8, 66], [38, 66]], '#7a4a20', 1.3); c.shape(c.rect(20, 58, 6, 14), '#ff8ec4', '#c0407a', 1, 1.8); c.dot(16, 74, 1.5); c.dot(30, 74, 1.5); c.smile(23, 78, 5, -.6); c.shape([[12, 58], [10, 47], [17, 53], [23, 44], [29, 53], [36, 47], [34, 58]], '#ffd23e', '#b57900', 1.3, 2);
+    c.line([[88, 78], [86, 92]], '#33303a', 4); c.line([[98, 78], [101, 92]], '#33303a', 4); c.shape(c.rect(83, 56, 20, 24), '#f0cf95', '#8a5a2b', 1.6); c.line([[84, 62], [74, 68], [68, 60]], '#f0cf95', 4.4); c.line([[102, 62], [113, 66], [122, 62]], '#f0cf95', 4.4); c.line([[82, 58], [93, 61], [104, 58]], '#1fa08a', 4.6); c.line([[84, 59], [74, 54]], '#1fa08a', 3.6);
+    c.shape([[80, 28], [77, 14], [86, 19], [92, 2], [100, 18], [109, 11], [106, 28]], '#ffb300', '#e2372b', 1.6); c.shape(c.oval(93, 40, 16, 16), '#d8281c', '#7a1010', 1.8); for (const x of [87, 99]) { c.shape(c.oval(x, 40, 3.4, 4.2, 10), '#fff', '#fff', .8, 1.4); c.dot(x + .6, 41, 1.6); } c.smile(93, 48, 4.5);
+    c.shape(c.oval(136, 70, 15, 14.5), '#2e2a3c', '#121018', 1.8, 2.8); c.line([[126, 72], [136, 75], [147, 71]], '#e2372b', 4); c.line([[140, 57], [146, 48], [154, 47]], '#8a5a2b', 2.4); c.star(158, 45, 7); c.line([[129, 62], [133, 60]], '#fff', 2);
+  },
 };
 export function drawScene(canvas, id, seed, square) { const x = canvas.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, canvas.width, canvas.height); const k = canvas.height / 100; if (square) x.setTransform(1, 0, 0, 1, -50 * k, 0); const c = new Crayon(x, k, seed); SCENES[id](c); x.setTransform(1, 0, 0, 1, 0, 0); c.done(); }
 /** Three slightly different versions of a drawing: played in a loop, the lines start to boil. */
